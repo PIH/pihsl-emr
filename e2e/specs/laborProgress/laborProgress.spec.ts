@@ -12,10 +12,10 @@ import { EntryFormPage, SectionFormPage, expectViewShowsSavedObs, selectDefaultP
 //
 // Conditions in the form, from documentation inventory (laborProgress.inv.md):
 //   when #membrane-state = Ruptured    :229  show #rupture-details (rupture date/time, membrane colour, meconium class)
-//   when #fetus-presentation-N = Other :359  show #other-presentation (id repeated for the 4 foetuses, V1)
-//   when #induced = Yes                :409  show #induced-details (induction date/time, method)
-//   when #ab-scar = Yes                :449  show #ab-scar-details (# of previous c-sections, scar description)
-//   ifMode VIEW include=false          :33, :69, :267, :507  scripts, heading, Save/Cancel buttons (ENTER/EDIT only)
+//   when #fetus-presentation-N = Other :366  show #other-presentation-N (that foetus' specify field; Other is the last answer, :363)
+//   when #induced = Yes                :416  show #induced-details (induction date/time, method)
+//   when #ab-scar = Yes                :456  show #ab-scar-details (# of previous c-sections, scar description)
+//   ifMode VIEW include=false          :33, :69, :267, :515  scripts, heading, Save/Cancel buttons (ENTER/EDIT only)
 //   (32 more in shared subforms: see _shared.e2e.md; pregnancy-group-widget, vital-signs-widget, lab-results-section)
 // Scripts:
 //   :35-54   EDD/GA: latest CIEL:1427 (LMP) of the patient (any encounter) -> #calculated-edd-and-gestational shown with
@@ -28,24 +28,23 @@ import { EntryFormPage, SectionFormPage, expectViewShowsSavedObs, selectDefaultP
 //   lab results and vitals scoring (shared widgets, _shared.e2e.md), other session locations.
 //
 // Findings:
-//   V1 Medium :359, :363  <div id="other-presentation"> sits inside the 4-foetus <repeat> without {0}, and every <when>
-//                    targets "#other-presentation". jQuery resolves an id to its first element only, so the specify fields
-//                    of foetus 2-4 are never hidden (visible after "Show more" whatever the answer) and choosing "Other"
-//                    for foetus 2-4 reveals foetus 1's field. Fix: id="other-presentation-{0}" and the same in thenDisplay.
-//                    (TESTED below with test.fixme)
+//   V1 Medium  Fixed (SL-1468) :359-370  <div id="other-presentation"> sat inside the 4-foetus <repeat> without {0}, and every
+//                    <when> targeted "#other-presentation": jQuery resolves an id to its first element only, so the specify fields
+//                    of foetus 2-4 were never hidden and choosing "Other" for foetus 2-4 revealed foetus 1's field. Now
+//                    id="other-presentation-{0}" and thenDisplay="#other-presentation-{0}"; the answers are listed with Other
+//                    last, just above its specify field.   (TESTED below)
 //   V2 Medium :273   hasValue() looks for '.fetus-name input' (copied from section-delivery); no such class exists here, so on
 //                    load foetus 2-4 are always hidden: a reopened (EDIT) encounter with data for foetus 2-4 hides it until
-//                    "Show more" is clicked. Fix: look at the foetus inputs, e.g. '#fetus-hr-N input'. Saved groups carry no
-//                    foetus number, so HFE binds them to the slots in obs order.   (TESTED below with test.fixme)
+//                    "Show more" is clicked. Fix: look at the foetus inputs, e.g. '#fetus-hr-N input'.   (TESTED below with test.fixme)
 //   V3 Low    :37-43 the LMP date is formatted as 'yyyy-MM-dd' and parsed with new Date(), i.e. as UTC midnight, then shown
 //                    in the browser's time zone: EDD is one day early in time zones west of UTC (not Sierra Leone).
-//   VW1 Medium :340-342  the foetus obsgroups (CIEL:165381) carry no foetus number, and HFE binds them to the four slots in the reverse of the entry
-//                    order: with two foetuses saved, VIEW (and the reopened EDIT form) show foetus 2's heart rate and presentation under
-//                    "------- 1 -------" and foetus 1's under "------- 2 -------" (140/150 bpm came back as 150/140, 6 of 6 runs). A save from
-//                    EDIT then writes the swapped data back. Fix: store the foetus number in the group (a hidden obs per slot), or bind the slots
-//                    in saved order.   (TESTED below with test.fixme)
-//   VW2 Info :229,:359,:409,:449  VIEW does not run the <when>/thenDisplay controls (the generated script is ENTER/EDIT only), so the conditional blocks
-//                   (#rupture-details, #other-presentation, #induced-details, #ab-scar-details) are always rendered in VIEW, blank when not applicable (same as gainNewbornRegister VW1; not tested).
+//   VW1 Medium Fixed (SL-1489) :343-349  the foetus obsgroups (CIEL:165381) carried no foetus number, so their four slots were identical
+//                    and HFE handed the saved groups to them by guessing: with two foetuses saved, VIEW (and the reopened EDIT form) showed
+//                    foetus 2's heart rate and presentation under "------- 1 -------" and foetus 1's under "------- 2 -------", and a lone
+//                    foetus 2 came back as foetus 1. Each group now saves a hidden "Fetus number" (PIH:21882 = 1st/2nd/3rd/4th, PIH:7428-7430,
+//                    PIH:21881) that HFE matches on.   (TESTED below)
+//   VW2 Info :229,:362,:412,:452  VIEW does not run the <when>/thenDisplay controls (the generated script is ENTER/EDIT only), so the conditional blocks
+//                   (#rupture-details, #other-presentation-N, #induced-details, #ab-scar-details) are always rendered in VIEW, blank when not applicable (same as gainNewbornRegister VW1; not tested).
 
 const FORM = 'laborProgress.xml';
 const DAY_MS = 86400000;
@@ -121,7 +120,7 @@ test.describe('laborProgress', () => {
   });
 
   test('induction date and method show only when Induced labor is Yes', async ({ page }) => {
-    // when :409
+    // when :412
     const details = page.locator('#induced-details');
     await expect(details).toBeHidden();
     await page.locator('#induced').getByLabel('Yes').check();
@@ -131,7 +130,7 @@ test.describe('laborProgress', () => {
   });
 
   test('"Previous abdominal scar" Yes shows the c-section count and scar description', async ({ page }) => {
-    // when :449
+    // when :452
     const details = page.locator('#ab-scar-details');
     await expect(details).toBeHidden();
     await page.locator('#ab-scar').getByLabel('Yes').check();
@@ -141,8 +140,8 @@ test.describe('laborProgress', () => {
   });
 
   test('foetus 1: "Other" presentation shows the specify field, another answer hides it', async ({ page }) => {
-    // when :359 (foetus 1 is the first #other-presentation, the one jQuery resolves, so it works)
-    const specify = page.locator('[id="other-presentation"]').first();
+    // when :362
+    const specify = page.locator('#other-presentation-1');
     await expect(specify).toBeHidden();
     await page.locator('#fetus-presentation-1').getByLabel('Other', { exact: true }).check();
     await expect(specify).toBeVisible();
@@ -150,17 +149,42 @@ test.describe('laborProgress', () => {
     await expect(specify).toBeHidden();
   });
 
-  // V1 (Medium): the four specify fields share one id. Intended: each foetus has its own specify field, hidden until that
-  // foetus' presentation is Other. Remove test.fixme() when :359-363 are fixed.
-  test('foetus 2: "Other" presentation shows foetus 2\'s own specify field only (V1)', async ({ page }) => {
-    test.fixme();
+  // V1 (fixed in SL-1468): each foetus has its own specify field, hidden until that foetus' presentation is Other.
+  test('foetus 2-4: "Other" presentation shows that foetus\' own specify field only (V1, SL-1468)', async ({ page }) => {
     await page.locator('#show-more-fetus-button').click();
-    const specify = page.locator('[id="other-presentation"]');
-    await expect(specify).toHaveCount(4);
-    await expect(specify.nth(1)).toBeHidden({ timeout: 3000 }); // before any answer
-    await page.locator('#fetus-presentation-2').getByLabel('Other', { exact: true }).check();
-    await expect(specify.nth(1)).toBeVisible();
-    await expect(specify.nth(0)).toBeHidden();
+    for (const n of [1, 2, 3, 4]) {
+      await expect(page.locator(`#other-presentation-${n}`)).toBeHidden(); // before any answer
+    }
+    for (const n of [2, 3, 4]) {
+      await page.locator(`#fetus-presentation-${n}`).getByLabel('Other', { exact: true }).check();
+      await expect(page.locator(`#other-presentation-${n}`)).toBeVisible();
+      await expect(page.locator('#other-presentation-1')).toBeHidden(); // foetus 1's field is not touched
+      await page.locator(`#fetus-presentation-${n}`).getByLabel('Breech presentation', { exact: true }).check();
+      await expect(page.locator(`#other-presentation-${n}`)).toBeHidden();
+    }
+  });
+
+  test('"Other" is the last presentation answer, just above its specify field (SL-1468)', async ({ page }) => {
+    // answerConceptIds :359: the alphabetical order the form showed before, with Other moved last
+    await page.locator('#show-more-fetus-button').click();
+    for (const n of [1, 2, 3, 4]) {
+      const labels = (await page.locator(`#fetus-presentation-${n} label`).allTextContents()).map((l) => l.trim());
+      expect(labels).toEqual([
+        'Breech presentation',
+        'Brow presentation',
+        'Cephalic or vertex presentation',
+        'Compound presentation',
+        'Face or brow presentation',
+        'Face presentation',
+        'Frank breech presentation',
+        'Mentum or chin presentation',
+        'Occiput anterior position',
+        'Occiput posterior presentation',
+        'Prolapsed umbilical cord',
+        'Transverse or oblique presentation',
+        'Other',
+      ]);
+    }
   });
 
   test('foetus 2-4 are hidden until "Show more"; "Show less" hides them again', async ({ page }) => {
@@ -275,6 +299,7 @@ test.describe('laborProgress', () => {
       'Complications at delivery set: Prolonged labor': '[X] Prolonged labour',
       'Status of fetal membranes: Ruptured membranes': '[X] Ruptured',
       'Method of labor induction: Administration of oxytocin': '[X] Oxytocin',
+      'Fetus number: 1st': '', // hidden foetus marker (SL-1489), not shown
     });
     const at = (selector: string) => view.page.locator(`${selector} .value`);
     for (const [id, value] of Object.entries({ bp_systolic: '120', bp_diastolic: '80', heart_rate: '80', 'fetus-hr-1': '140' })) {
@@ -293,7 +318,7 @@ test.describe('laborProgress', () => {
     await expect(view.page.locator('#rapid-tests-widget .value')).toHaveCount(0);
     await expect(view.page.locator('#rupture-date .value, #induced-date .value')).toHaveCount(0);
     await expect(view.page.locator('#fetus-2 .value, #fetus-3 .value, #fetus-4 .value')).toHaveCount(0);
-    await expect(view.page.locator('#buttons')).toHaveCount(0); // ifMode VIEW include=false :507
+    await expect(view.page.locator('#buttons')).toHaveCount(0); // ifMode VIEW include=false :511
   });
 
   // V2 (Medium): hasValue() checks a class that does not exist, so saved foetus 2 data is hidden when the form is reopened.
@@ -303,7 +328,7 @@ test.describe('laborProgress', () => {
     await pickProviderAndLocation(page);
     await page.locator('#fetus-hr-1 input').fill('140');
     await page.locator('#show-more-fetus-button').click();
-    await page.locator('#fetus-hr-2 input').fill('150'); // foetus 1 is filled too: HFE binds saved groups to slots in order
+    await page.locator('#fetus-hr-2 input').fill('150');
     await saveForm(page);
     await new EntryFormPage(page, FORM).expectSaved();
 
@@ -320,6 +345,9 @@ test.describe('laborProgress', () => {
   });
 
   // Two foetuses saved, the first with 140 bpm and a cephalic presentation, the second with 150 bpm and "Other" (specified).
+  // the hidden "Fetus number" obs of each saved group (SL-1489) has no element of its own in VIEW
+  const FETUS_NUMBERS = { 'Fetus number: 1st': '', 'Fetus number: 2nd': '', 'Fetus number: 3rd': '', 'Fetus number: 4th': '' };
+
   const saveTwoFoetuses = async (page: Page, api: APIRequestContext) => {
     await pickProviderAndLocation(page);
     await page.locator('#fetus-hr-1 input').fill('140');
@@ -327,7 +355,7 @@ test.describe('laborProgress', () => {
     await page.locator('#show-more-fetus-button').click();
     await page.locator('#fetus-hr-2 input').fill('150');
     await page.locator('#fetus-presentation-2').getByLabel('Other', { exact: true }).check();
-    await page.locator('#fetus-2 input[type=text]').first().fill('Compound presentation'); // the "if other, specify" field (V1: always visible)
+    await page.locator('#fetus-2 input[type=text]').first().fill('Compound presentation'); // the "if other, specify" field (shown by "Other")
     await saveForm(page);
     await new EntryFormPage(page, FORM).expectSaved();
     return (await getPatientEncounters(api, context.patient.uuid))[0];
@@ -336,24 +364,46 @@ test.describe('laborProgress', () => {
   // VIEW has no foetus-hiding script (ifMode VIEW include=false :267), so both saved foetuses are shown and the unused ones are not rendered.
   test('VIEW: shows both saved foetuses, and not the unused foetuses 3 and 4', async ({ page, api }) => {
     const encounter = await saveTwoFoetuses(page, api);
-    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid);
-    // which slot holds which foetus is VW1: compare the two sorted
-    expect((await view.page.locator('#fetus-hr-1 .value, #fetus-hr-2 .value').allInnerTexts()).sort()).toEqual(['140', '150']);
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid, FETUS_NUMBERS);
     expect(await view.valueTexts()).toEqual(expect.arrayContaining(['[X] Cephalic or vertex presentation', '[X] Other', 'Compound presentation']));
     await expect(view.page.locator('#fetus-3 .value, #fetus-4 .value')).toHaveCount(0);
     await expect(view.page.locator('#fetus-3 h6, #fetus-4 h6')).toHaveCount(0);
   });
 
-  // VW1 (Medium): the saved foetus groups carry no foetus number, and HFE hands them to the four slots in the reverse of the entry order, in VIEW
-  // and in EDIT: foetus 1 shows the data entered for foetus 2 and vice versa. Intended: each foetus keeps its own data.
-  // Remove test.fixme() when the group stores which foetus it is (or the slots are bound in the saved order).
-  test('VIEW: foetus 1 and foetus 2 show their own values (VW1)', async ({ page, api }) => {
-    test.fixme();
+  // VW1 (fixed, SL-1489): each foetus group saves its hidden "Fetus number", so VIEW puts every group back under its own foetus.
+  test('VIEW: foetus 1 and foetus 2 show their own values (VW1, SL-1489)', async ({ page, api }) => {
     const encounter = await saveTwoFoetuses(page, api);
-    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid);
+    const groups = (await getEncounterObs(api, encounter.uuid)).map((o) => o.display);
+    expect(groups.filter((d) => d.startsWith('Fetus number')).sort()).toEqual(['Fetus number: 1st', 'Fetus number: 2nd']);
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid, FETUS_NUMBERS);
     await expect(view.page.locator('#fetus-hr-1 .value')).toHaveText('140');
     await expect(view.page.locator('#fetus-hr-2 .value')).toHaveText('150');
     await expect(view.page.locator('#fetus-1 .value').filter({ hasText: 'Cephalic' })).toHaveCount(1);
     await expect(view.page.locator('#fetus-2 .value').filter({ hasText: 'Compound presentation' })).toHaveCount(1);
+  });
+
+  // VW1 (fixed, SL-1489): with only foetus 2 filled in, VIEW and EDIT used to show it as foetus 1 (the first free slot).
+  test('a lone foetus 2 stays foetus 2 in VIEW and EDIT (VW1, SL-1489)', async ({ page, api }) => {
+    await pickProviderAndLocation(page);
+    await page.locator('#show-more-fetus-button').click();
+    await page.locator('#fetus-hr-2 input').fill('150');
+    await saveForm(page);
+    await new EntryFormPage(page, FORM).expectSaved();
+    const [encounter] = await getPatientEncounters(api, context.patient.uuid);
+    expect((await getEncounterObs(api, encounter.uuid)).map((o) => o.display)).toContain('Fetus number: 2nd');
+
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid, FETUS_NUMBERS);
+    await expect(view.page.locator('#fetus-hr-2 .value')).toHaveText('150');
+    await expect(view.page.locator('#fetus-1 .value')).toHaveCount(0);
+
+    await page.goto(
+      SectionFormPage.editUrl(FORM, {
+        patient: context.patient,
+        encounter: { uuid: encounter.uuid, visitUuid: context.visitUuid },
+      }),
+    );
+    await expect(page.locator('#buttons input.submitButton')).toBeVisible();
+    await expect(page.locator('#fetus-hr-2 input')).toHaveValue('150');
+    await expect(page.locator('#fetus-hr-1 input')).toHaveValue('');
   });
 });

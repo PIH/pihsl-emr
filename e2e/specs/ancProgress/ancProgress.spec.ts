@@ -20,9 +20,9 @@ import {
 //
 // Conditions in the form, from documentation inventory (ancProgress.inv.md):
 //   when #ab-scar = Yes                :355  show #ab-scar-details (# of previous c-sections, scar description)
-//   when #fetus-presentation-{1..3}=Other :442  show #other-presentation-{n}
-//   when ob-us findings {1..3} = Other :473  show #other-ob-us-find-{n}
-//   ifMode VIEW include=false          :45, :96, :163, :604  scripts, heading, Save/Cancel buttons (ENTER/EDIT only)
+//   when #fetus-presentation-{1..3}=Other :446  show #other-presentation-{n}
+//   when ob-us findings {1..3} = Other :477  show #other-ob-us-find-{n}
+//   ifMode VIEW include=false          :45, :96, :163, :609  scripts, heading, Save/Cancel buttons (ENTER/EDIT only)
 //   (32 more in shared subforms: see _shared.e2e.md; pregnancy-group-widget, vital-signs-basic-widget, lab-results-section)
 // Scripts:
 //   :47-69   normal/abnormal exclusion in .exam: ticking a .normalObs box unticks the .abnormalObs boxes and vice versa.
@@ -42,20 +42,19 @@ import {
 //   V1 Medium :102   hasValue() looks for '.fetusDeliveryTime input' (copied from laborDeliverySummary); no such class
 //                    exists here, so on load foetus 2 and 3 are always hidden. A reopened (EDIT) encounter with data for
 //                    foetus 2/3 hides it until "Show more" is clicked (twins ticked is the only other trigger). Fix: look
-//                    at the foetus inputs, e.g. '#fetus-hr-N input'. Saved groups carry no foetus number, so HFE binds them
-//                    to the slots in obs order (once seen reopened with foetus 1 and 2 swapped).   (TESTED, test.fixme)
-//   V2 Low    :469   id="ob-us={0}" ('=' instead of '-') renders ids "ob-us=1".."ob-us=3"; unusable as a CSS id selector.
-//   V3 Low    :574, :599  two "Notes" textareas on the same concept CIEL:161011 (Diagnosis and Outcome sections); both are
+//                    at the foetus inputs, e.g. '#fetus-hr-N input'.   (TESTED, test.fixme)
+//   V2 Low    :473   id="ob-us={0}" ('=' instead of '-') renders ids "ob-us=1".."ob-us=3"; unusable as a CSS id selector.
+//   V3 Low    :578, :603  two "Notes" textareas on the same concept CIEL:161011 (Diagnosis and Outcome sections); both are
 //                    saved as separate obs of one concept, so a reader cannot tell which section a note came from.
 //   V4 Low    :71-77 the LMP date is formatted as 'yyyy-MM-dd' and parsed with new Date(), i.e. as UTC midnight, then
 //                    shown in the browser's time zone: EDD is one day early in time zones west of UTC (not Sierra Leone).
 //   V5 Info   :369-373 "twins or triplets" (PIH:DIAGNOSIS = Multiple gestation inside a PIH:Visit Diagnoses group) and the
 //                    "Multiple gestation" complication box (:285) record the same fact twice.
-//   VW1 Medium :408-496 the foetus obs groups carry no foetus number, so VIEW (like EDIT, V1) binds them to the slots itself: when foetus 2 has more
-//                    members than foetus 1, foetus 2's values are shown under "Foetus 1" and foetus 1's under "Foetus 2" (saved 140/Doppler and
-//                    150/Pinard/Breech/posterior, shown 150... in slot 1). Fix: store the foetus number in each group (e.g. a hidden obs set from {0})
-//                    and bind by it. (TESTED, test.fixme)
-//   VW2 Medium :574, :599 (V3 in VIEW) the two "Notes" are one concept, so a note typed only in Outcome is shown under Diagnosis and the Outcome
+//   VW1 Medium Fixed (SL-1489) :407-413 the foetus obs groups carried no foetus number, so VIEW and EDIT bound them to the slots by guessing: when
+//                    foetus 2 had more members than foetus 1, foetus 2's values were shown under "Foetus 1" and foetus 1's under "Foetus 2", and a
+//                    lone foetus 2 came back as foetus 1. Each group now saves a hidden "Fetus number" (PIH:21882 = 1st/2nd/3rd, PIH:7428-7430)
+//                    that HFE matches on. (TESTED)
+//   VW2 Medium :578, :603 (V3 in VIEW) the two "Notes" are one concept, so a note typed only in Outcome is shown under Diagnosis and the Outcome
 //                    notes stay blank in VIEW (the first widget takes the first obs). With both filled, the two notes were seen swapped between
 //                    the sections in one of two runs (the obs order is not fixed). Fix: use two different concepts. (TESTED, test.fixme)
 
@@ -67,6 +66,11 @@ const VIEW_LABELS: Record<string, string> = {
   'Method of gestational age determination: Obstetric ultrasound': 'Ultrasound',
   'General exam findings: Pallor': 'Pale',
   'Fetal heart rate monitoring method: Fetal doppler': 'Doppler',
+  'Fetal heart rate monitoring method: Pinard stethoscope': 'Pinard',
+  // the hidden foetus marker of each saved group (SL-1489) has no element of its own in VIEW
+  'Fetus number: 1st': '',
+  'Fetus number: 2nd': '',
+  'Fetus number: 3rd': '',
 };
 const DAY_MS = 86400000;
 
@@ -336,7 +340,7 @@ test.describe('ancProgress', () => {
     await pickProviderAndLocation(page);
     await page.locator('#fetus-hr-1 input').fill('140');
     await page.locator('#show-more-fetus-button').click();
-    await page.locator('#fetus-hr-2 input').fill('150'); // foetus 1 is filled too: HFE binds saved groups to slots in order
+    await page.locator('#fetus-hr-2 input').fill('150');
     await saveForm(page);
     await new EntryFormPage(page, FORM).expectSaved();
 
@@ -387,11 +391,9 @@ test.describe('ancProgress', () => {
     await expect(view.page.locator('#gen-exam .value')).toHaveCount(0);
   });
 
-  // VW1 (Medium): the foetus groups carry no foetus number, so HFE binds them to the slots itself: when foetus 2 has more members than foetus 1,
-  // VIEW shows foetus 2's data under "Foetus 1" and foetus 1's under "Foetus 2" (same cause as V1; two groups with the same members stay in order).
-  // Intended: each foetus under its own heading. Remove test.fixme() when fixed.
-  test('VIEW: each foetus is shown under its own number (VW1)', async ({ page, api }) => {
-    test.fixme();
+  // VW1 (fixed, SL-1489): each foetus group saves its hidden "Fetus number", so VIEW shows every group under its own heading, even when
+  // foetus 2 has more members than foetus 1 (which used to swap them).
+  test('VIEW: each foetus is shown under its own number (VW1, SL-1489)', async ({ page, api }) => {
     await pickProviderAndLocation(page);
     await page.locator('#fetus-hr-1 input').fill('140');
     await page.locator('#fetal_hr_method-1').getByLabel('Doppler').check();
@@ -404,11 +406,40 @@ test.describe('ancProgress', () => {
     await new EntryFormPage(page, FORM).expectSaved();
     const [encounter] = await getPatientEncounters(api, context.patient.uuid);
 
+    const displays = (await getEncounterObs(api, encounter.uuid)).map((o) => o.display);
+    expect(displays.filter((d) => d.startsWith('Fetus number')).sort()).toEqual(['Fetus number: 1st', 'Fetus number: 2nd']);
     const view = await ViewFormPage.open(page, FORM, encounter.uuid);
+    expect(await viewMismatches(api, view, encounter.uuid, VIEW_LABELS)).toEqual([]);
     await expect(view.page.locator('#fetus-hr-1 .value')).toHaveText('140');
     await expect(view.page.locator('#fetal_hr_method-1 .value')).toHaveText('[X] Doppler');
     await expect(view.page.locator('#fetus-hr-2 .value')).toHaveText('150');
     await expect(view.page.locator('#fetal_hr_method-2 .value')).toHaveText('[X] Pinard');
+  });
+
+  // VW1 (fixed, SL-1489): with only foetus 2 filled in, VIEW and EDIT used to show it as foetus 1 (the first free slot).
+  test('a lone foetus 2 stays foetus 2 in VIEW and EDIT (VW1, SL-1489)', async ({ page, api }) => {
+    await pickProviderAndLocation(page);
+    await page.locator('#show-more-fetus-button').click();
+    await page.locator('#fetus-hr-2 input').fill('150');
+    await saveForm(page);
+    await new EntryFormPage(page, FORM).expectSaved();
+    const [encounter] = await getPatientEncounters(api, context.patient.uuid);
+    expect((await getEncounterObs(api, encounter.uuid)).map((o) => o.display)).toContain('Fetus number: 2nd');
+
+    const view = await ViewFormPage.open(page, FORM, encounter.uuid);
+    expect(await viewMismatches(api, view, encounter.uuid, VIEW_LABELS)).toEqual([]);
+    await expect(view.page.locator('#fetus-hr-2 .value')).toHaveText('150');
+    await expect(view.page.locator('#fetus-1 .value')).toHaveCount(0);
+
+    await page.goto(
+      SectionFormPage.editUrl(FORM, {
+        patient: context.patient,
+        encounter: { uuid: encounter.uuid, visitUuid: context.visitUuid },
+      }),
+    );
+    await expect(page.locator('#buttons input.submitButton')).toBeVisible();
+    await expect(page.locator('#fetus-hr-2 input')).toHaveValue('150');
+    await expect(page.locator('#fetus-hr-1 input')).toHaveValue('');
   });
 
   // VW2 (Medium): the Diagnosis and Outcome "Notes" are two widgets on one concept (V3), and HFE fills them in order: a note typed only under
