@@ -386,7 +386,8 @@
             <table>
                 <tr>
                     <td>
-                        <div class="four-columns">
+                        <!-- eight-columns: the 7 fields share the row equally (there is no seven-columns class) -->
+                        <div class="eight-columns">
                             <div>
                                 <p class="side-by-side">
                                     <label>
