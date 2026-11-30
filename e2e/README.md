@@ -63,9 +63,9 @@ One spec per form, in `specs/<xml file name without .xml>/`. *Form name*, *Form 
 | `ncd-initial.xml` | NCD Initial | 2.0 | `c5ccc0dd-a15c-408c-98dd-97b696a6465a` | NCD Initial Consult | `ae06d311-1866-455b-8a64-126a9bd74171` |
 | `newbornAdmissionNote.xml` | Newborn Admission | 1.0 | `AA165115-CAB7-46DA-9B49-917091EE5540` | Admission | `260566e1-c909-4d61-a96f-c1019291a09d` |
 | `newbornAssessment.xml` | Newborn Assessment | 1.0 | `17e93a76-32d1-4435-a5e3-3068e305c2d7` | Newborn Assessment | `6444b8d4-407d-444d-aa15-d6dff204ed83` |
-| `newbornDailyProgress.xml` | Newborn Daily Progress | 1.1 | `3eddc127-3417-4878-9210-88c55040535f` | Newborn Daily Progress | `7e42e652-89e7-4559-80fd-41f42826c98c` |
+| `newbornDailyProgress.xml` | Newborn Daily Progress | 3.0 | `c54f4c4d-c56e-4d24-bd6f-9183317e58b6` | Newborn Daily Progress | `7e42e652-89e7-4559-80fd-41f42826c98c` |
 | `newbornDischarge.xml` | Newborn Discharge | 1.1 | `edb9d20b-6537-4593-9002-152bd3b61605` | Newborn Discharge | `153d3182-c76f-4047-b7f2-d83cf967b206` |
-| `newbornInitial.xml` | Newborn Initial | 1.1 | `18e9f245-c4c5-4af7-8a72-4bd8b67dcd86` | Newborn Initial | `093b6ffc-e55a-461a-85cc-c6acf7714a23` |
+| `newbornInitial.xml` | Newborn Initial | 3.0 | `c2137eea-8914-4465-9d9f-e1a09dc50851` | Newborn Initial | `093b6ffc-e55a-461a-85cc-c6acf7714a23` |
 | `nicuTriage.xml` | NICU Triage | 1.0 | `83acacb4-eba6-4573-83e7-5d2e468deb50` | NICU Triage | `fb4318dd-cca9-4d20-bb31-0d4eba947d74` |
 | `outpatient-followup.xml` | Outpatient Followup | 2.0 | `4CE4BA22-16B2-4C85-9B07-5E3696490BC8` | Sierra Leone Outpatient Followup | `d8a038b5-90d2-43dc-b94b-8338b76674f3` |
 | `outpatient-initial.xml` | Outpatient Initial | 2.0 | `C5B788D4-223D-430A-9A90-ADBE63C4A3E8` | Sierra Leone Outpatient Initial | `7d5853d4-67b7-4742-8492-fcf860690ed5` |

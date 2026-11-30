@@ -1,0 +1,870 @@
+<!--
+  ~ The contents of this file are subject to the OpenMRS Public License
+  ~ Version 1.0 (the "License"); you may not use this file except in
+  ~ compliance with the License. You may obtain a copy of the License at
+  ~ http//license.openmrs.org
+  ~
+  ~ Software distributed under the License is distributed on an "AS IS"
+  ~ basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+  ~ License for the specific language governing rights and limitations
+  ~ under the License.
+  ~
+  ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
+  -->
+
+<htmlform id="newborn-initial"
+          formUuid="18e9f245-c4c5-4af7-8a72-4bd8b67dcd86"
+          htmlformUuid="d19aa8c9-ca46-49bf-8b43-b4cb7f5c4c62"
+          formName="Newborn Initial"
+          formEncounterType="093b6ffc-e55a-461a-85cc-c6acf7714a23" formVersion="2.0">
+
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction"/>
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
+
+    <translations defaultLocale="en">
+        <code name="o2Sat">
+            <variant locale="en" value="O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+            <variant locale="es" value="SatO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+
+        <code name="o2">
+            <variant locale="en" value="O&lt;sub&gt;2&lt;/sub&gt;"/>
+            <variant locale="fr" value="O&lt;sub&gt;2&lt;/sub&gt;"/>
+            <variant locale="es" value="O&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+        <code name="cm-h2o">
+            <variant locale="en" value="cm H&lt;sub&gt;2&lt;/sub&gt;O"/>
+            <variant locale="fr" value="cm H&lt;sub&gt;2&lt;/sub&gt;O"/>
+            <variant locale="es" value="cm H&lt;sub&gt;2&lt;/sub&gt;O"/>
+        </code>
+    </translations>
+
+    <ifMode mode="ENTER" include="true">
+        <script type="text/javascript">
+            jq(document).ready(function() {
+                let encounterDateValue = jq("#encounterDate .hasDatepicker");
+                if (encounterDateValue) {
+                    const today = new Date();
+                    let getDate = encounterDateValue.datepicker('getDate');
+                    if (getDate) {
+                        currentEncounterDate = new Date(getDate);
+                        if (  (today.getFullYear() !== currentEncounterDate.getFullYear())
+                            || (today.getMonth() !== currentEncounterDate.getMonth())
+                            || (today.getDate() !== currentEncounterDate.getDate()) ) {
+                            // this is retrospective data entry, therefore the encounter datetime needs to be set at midnight by default
+                            jq('#encounterDate .hfe-hours').val('0');
+                            jq('#encounterDate .hfe-minutes').val('0');
+                            currentEncounterDate.setHours(0, 0, 0);
+                        }
+                    }
+                }
+            });
+        </script>
+    </ifMode>
+
+    <ifMode mode="VIEW" include="false">
+        <script type="text/javascript">
+            jq(document).ready(function() {
+            jq('.normalObs').change(function(event) {
+                // get the Obs checkbox value
+                var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+                if (firstCheckbox == true) {
+                    var parentDiv = jq(this).closest('.exam');
+                    if (parentDiv != null) {
+                        jq(parentDiv).find('.abnormalObs').each(function(index, element) {
+                            jq(this).children(":checkbox:first").prop('checked', false);
+                        });
+                    }
+                }
+            });
+
+            jq('.abnormalObs').change(function(event) {
+                var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+                if (firstCheckbox == true) {
+                    var parentDiv = jq(this).closest('.exam');
+                    if (parentDiv != null) {
+                        jq(parentDiv).find('.normalObs').each(function(index, element) {
+                            jq(this).children(":checkbox:first").prop('checked', false);
+                        });
+                    }
+                }
+            });
+
+            // handlers for next and submit buttons, see nextAndSubmitButtons.js
+            setUpNextAndSubmitButtons();
+
+                const contextPath = window.location.href.split('/')[3];
+                const apiBaseUrl =  "/" + contextPath + "/ws/rest/v1";
+                const patientUuid = '<lookup expression="patient.uuid"/>';
+                const birthWeightConceptUuid='<lookup expression="fn.getConcept('CIEL:5916').uuid"/>';
+                const weightConceptUuid='<lookup expression="fn.getConcept('CIEL:5089').uuid"/>';
+                const birthLengthConceptUuid='<lookup expression="fn.getConcept('CIEL:163554').uuid"/>';
+                let lastBirthWeight = 0;
+                let lastBirthWeightDatetime = 0;
+                let lastWeight = 0;
+                let lastWeightDatetime = '';
+                let lastBirthLength = 0;
+                let lastBirthLengthDatetime = 0;
+
+                let currentEncounterDate = '';
+                let encounterDate = '<lookup expression="encounter.getEncounterDatetime().getTime()"/>';
+                const currentEncUuid = '<lookup expression="encounter.uuid"/>';
+                if (typeof encounterDate !== "undefined" &amp;&amp; encounterDate !== null &amp;&amp; (encounterDate.length > 0)) {
+                    currentEncounterDate = new Date(+encounterDate);
+                } else {
+                    // look for the encounterDate datepicker widget
+                    let encounterDateValue = jq("#encounterDate .hasDatepicker");
+                    if (encounterDateValue) {
+                        let getDate = encounterDateValue.datepicker('getDate');
+                        if (getDate) {
+                            currentEncounterDate = new Date(getDate);
+                        }
+                    }
+                }
+                if ( currentEncounterDate ) {
+                        const today = new Date();
+                        if ( (currentEncounterDate.getHours() === 0 ) &amp;&amp;  (currentEncounterDate.getMinutes() === 0)
+                                &amp;&amp;  (today.getFullYear() == currentEncounterDate.getFullYear())
+                                &amp;&amp; (today.getMonth() == currentEncounterDate.getMonth())
+                                &amp;&amp; (today.getDate() == currentEncounterDate.getDate()) ) {
+                            // encounter is from today, therefore we need to add the time component, the current time of the day
+                            currentEncounterDate = today;
+                        }
+                        let nextDayFromEncDate = new Date(currentEncounterDate);
+                        nextDayFromEncDate.setDate(nextDayFromEncDate.getDate() + 2); //to overcome the annoying problem when the client and the server are in different time zones
+                        let restEncMonth = nextDayFromEncDate.getMonth() + 1;
+                        let restEncDay = nextDayFromEncDate.getDate(); // to catch all encounters from today
+                        let restEncDate = nextDayFromEncDate.getFullYear() + '-' + restEncMonth + '-' + restEncDay;
+
+                        // looking for a previous weight obs within the same visit
+                        jq.getJSON(apiBaseUrl + "/encounter", {
+                            patient: patientUuid,                        
+                            todate: restEncDate,
+                            order: 'desc',
+                            v: 'custom:(id,uuid,patient:(uuid),encounterType:(uuid,display),visit:(uuid,startDatetime,stopDatetime),encounterDatetime,voided,obs:(uuid,display,concept:(uuid,display),obsDatetime,valueCoded:(uuid,display),valueDatetime,valueNumeric,valueText,groupMembers:(uuid,display,person:(uuid),concept:(uuid,display),obsDatetime,valueCoded:(uuid,display),valueDatetime,valueNumeric,valueText,voided),voided)'
+                          }, function( data ) {
+                            if (data.results.length &gt; 0) {
+                                for (let index = 0; index &lt; data.results.length; index++) {
+                                    let newbornEnc = data.results[index];
+                                    let encDatetime = new Date(newbornEnc.encounterDatetime);
+                                    if ( newbornEnc.visit &amp;&amp; newbornEnc.visit.startDatetime ) {
+                                        let visitStartDatetime = new Date(newbornEnc.visit.startDatetime);
+                                        if ( (visitStartDatetime.getTime()  &lt;=  currentEncounterDate.getTime())
+                                            &amp;&amp; (!newbornEnc.visit.stopDatetime || (new Date(newbornEnc.visit.stopDatetime)).getTime() &gt;=  currentEncounterDate.getTime())
+                                            ) {
+                                            //our form's encounter date falls within this visit
+                                            if (newbornEnc.obs &amp;&amp; newbornEnc.obs.length &gt; 0) {
+                                                for (let j=0; j &lt; newbornEnc.obs.length; j++) {
+                                                    let obs = newbornEnc.obs[j];
+                                                    if (obs.concept.uuid === birthWeightConceptUuid &amp;&amp; !lastBirthWeight) {
+                                                        lastBirthWeight = obs.valueNumeric;
+                                                        lastBirthWeightDatetime = new Date(obs.obsDatetime);
+                                                        jq("#birthWeightBox").show();
+                                                        jq("#birthWeightInfo").html(lastBirthWeight + "kg <br></br>(" + lastBirthWeightDatetime.toLocaleDateString() + " " + lastBirthWeightDatetime.toLocaleTimeString() + ")");
+                                                    } else if (obs.concept.uuid === birthLengthConceptUuid &amp;&amp; !lastBirthLength) {
+                                                        lastBirthLength = obs.valueNumeric;
+                                                        lastBirthLengthDatetime = new Date(obs.obsDatetime);
+                                                        jq("#birthLengthBox").show();
+                                                        jq("#birthLengthInfo").html(lastBirthLength + "cm <br></br>(" + lastBirthLengthDatetime.toLocaleDateString() + " " + lastBirthLengthDatetime.toLocaleTimeString() + ")");
+                                                    } else if (obs.concept.uuid === weightConceptUuid
+                                                        &amp;&amp; (encDatetime.getTime() &lt;= currentEncounterDate.getTime())
+                                                        &amp;&amp; (!currentEncUuid || (currentEncUuid !==newbornEnc.uuid))
+                                                        &amp;&amp; !lastWeight ) {
+                                                        lastWeight = obs.valueNumeric;
+                                                        lastWeightDatetime = new Date(obs.obsDatetime);
+                                                        jq("#lastWeightKg").html(lastWeight + "kg <br></br>(" + lastWeightDatetime.toLocaleDateString() + " " + lastWeightDatetime.toLocaleTimeString() + ")");
+                                                    }
+                                                }
+                                            }
+                                            if (lastBirthWeight &amp;&amp; lastWeight &amp;&amp; lastBirthLength ) {
+                                                // no need to continue iterating over the list of encounters.
+                                                // we already found the latest weight and length obs values
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                          });
+                    }    
+
+            });
+        </script>
+    </ifMode>
+
+    <div class="print-form-datestamps" style="display:none">
+        <p><uimessage code="pihcore.form.created_on"/>:
+            <lookup complexExpression="$form.dateCreated"/>
+        </p>
+        <p><uimessage code="pihcore.form.last_updated_on"/>:
+            <lookup complexExpression="$form.dateChanged"/>
+        </p>
+        <p><uimessage code="pihcore.form.printed_on"/>:
+            <lookup complexExpression="$formGeneratedDatetime"/>
+        </p>
+    </div>
+
+    <ifMode mode="VIEW" include="false">
+        <h2>
+            <label>
+                <uimessage code="pih.task.newbornInitial"/>
+            </label>
+        </h2>
+    </ifMode>
+
+    <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+        <span subform-parameter="encounter-location-widget">
+            <encounterLocation default="SessionAttribute:emrContext.sessionLocationId" tags="MCH Triage Location"/>
+        </span>
+        <span subform-parameter="encounter-provider-widget">
+            <encounterProviderAndRole default="currentUser"
+                                      encounterRole="4f10ad1a-ec49-48df-98c7-1391c6ac7f05"
+                                      providerRoles="${providerGroup.group1}"
+                                      required="true"/>
+        </span>
+    </subform>
+
+    <enrollInProgram programId="Infant" locationTag="Program Location " />
+
+    <section id="Overview" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Overview">
+        <div class="section-container">
+            <p>
+                <obs conceptId="CIEL:1390" labelText="Presenting history"
+                     style="textarea" />
+            </p>
+
+            <p class="list-inline-extra-wide">
+                <label>
+                    <uimessage code="Condition at admission"/>
+                </label>
+                <obs id="outcome-condition" conceptId="CIEL:160116" style="radio"
+                     answerConceptIds="PIH:GOOD,CIEL:159406,CIEL:159407,CIEL:167806"
+                     answerCodes="good,fair,poor,very poor"/>
+            </p>
+
+            <p class="list-inline-extra-wide">
+                <label>
+                    <uimessage code="Clinical adverse effect (in past 24 hours)"/>
+                </label>
+                <obs conceptId="CIEL:162871" style="radio"
+                     answerConceptIds="CIEL:1065,CIEL:1066"
+                     answerCodes="yes,no"/>
+            </p>
+        </div>
+    </section>
+
+    <section id="outborn" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="Outborn history">
+        <div class="section-container">
+            <p>
+                <strong>
+                    For outborn babies only
+                </strong>
+            </p>
+
+            <div class="two-columns">
+                <div>
+                    <!-- Information about mother -->
+                    <obsgroup groupingConceptId="PIH:13182"
+                        hiddenConceptId="CIEL:164352" hiddenAnswerConceptId="CIEL:970">
+                        Mother's name: <obs conceptId="CIEL:160750" /><br/>
+                        Mother's age: <obs conceptId="PIH:3467" showUnits="true" /><br/><br/>
+                        Mother's telephone: <obs conceptId="PIH:6194"/>
+                        <br/>
+                        <p class="side-by-side">
+                        Mother is alive: <obs conceptId="PIH:20363" style="radio"
+                            answerConceptIds="CIEL:1065,CIEL:1066,CIEL:1067"
+                            answerCodes="yes,no,unknown"/>
+                        </p>
+                        <p class="side-by-side">
+                            Number of newborns: <br/>
+                            <obs conceptId="CIEL:159949" style="radio"
+                                 answerConceptIds="CIEL:159913,CIEL:159914,CIEL:159915,CIEL:5622,CIEL:1067"
+                                 answerCodes="singleton,twins,triplets,other,unknown"/>
+                        </p>
+                    </obsgroup>
+                </div>
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Type of delivery"/>
+                        </label>
+                        <br/>
+                        <obs conceptId="PIH:11663" style="radio"
+                             answerConceptIds="CIEL:1170,CIEL:155884"
+                             answerSeparator="&lt;br /&gt;"/>
+                    </p>
+
+                    <div>
+                        <div>
+                            <p class="side-by-side">
+                                <label>
+                                    <uimessage code="Delivery location"/>
+                                </label>
+                                <br/>
+
+                                <obs id="d-location" conceptId="PIH:20260" style="radio"
+                                     answerConceptIds="PIH:7889,CIEL:1601,CIEL:160479,PIH:12368,CIEL:5622"
+                                     answerCodes="home, in-transit, private clinic, PHU, other">
+                                    <controls>
+                                        <when value="CIEL:5622" thenDisplay="#delivery-location-other" />
+                                    </controls>
+                                </obs>
+                            </p>
+                        </div>
+                        <div id="delivery-location-other">
+                            <obs conceptId="PIH:1389" labelText="if other, specify delivery location:" />
+                            <br/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="side-by-side">
+                            <label>
+                                <uimessage code="Method of transport"/>
+                            </label>
+                            <br/>
+                            <obs id="transport" conceptId="PIH:975" style="radio"
+                                 answerConceptIds="PIH:15074,PIH:MOTORBIKE,PIH:WALKING,PIH:CAR,PIH:OTHER"
+                                 answerCodes="ambulance,motorbike,walking,car,other">
+                                <controls>
+                                    <when value="PIH:OTHER" thenDisplay="#other-transport"/>
+                                </controls>
+                            </obs>
+                        </p>
+                    </div>
+                    <div id="other-transport">
+                        <p>
+                            <label>
+                                <uimessage code="If other, specify transport method:"/>
+                            </label>
+                            <obs conceptId="PIH:1301" style="text"/>
+                        </p>
+                    </div>
+                    <p>
+                        <obs conceptId="PIH:13094" style="textarea"
+                             labelText="Maternal history"/>
+                    </p>
+                    <div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mother" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="Maternal complications">
+        <div class="section-container">
+            <div class="two-columns">
+                <div>
+                    <repeat>
+                        <template>
+                            <obs conceptId="PIH:20542" style="checkbox"
+                                 answerConceptId="{answer}" />
+                        </template>
+                        <render answer="CIEL:129251" name="Pre-eclampsia" />
+                        <render answer="CIEL:168592" name="Chronic hypertension" />
+                        <render answer="CIEL:119481" name="Diabetes mellitus (including gestational DM)" />
+                        <render answer="CIEL:228"    name="Antepartum haemorrhage" />
+                        <render answer="CIEL:132425" name="Oligohydramnios" />
+                        <render answer="CIEL:129559" name="Polyhydramnios" />
+                        <render answer="CIEL:117703" name="Sickle cell anaemia" />
+                        <render answer="CIEL:127459" name="Isoimmunization (Rhesus negative)" />
+                        <render answer="CIEL:124718" name="Thyroid disease." />
+                        <render answer="CIEL:145438" name="Renal disease" />
+                        <render answer="CIEL:111633" name="Urinary tract infection" />
+                    </repeat>
+                </div>
+                <div>
+                    <repeat>
+                        <template>
+                            <obs conceptId="PIH:20542" style="checkbox"
+                                 answerConceptId="{answer}" />
+                        </template>
+                        <render answer="CIEL:113596" name="Prolonged rupture of membrane" />
+                        <render answer="CIEL:128168" name="Peripartum pyrexia (fever)" />
+                        <render answer="CIEL:116128" name="Malaria" />
+                        <render answer="CIEL:138405" name="HIV" />
+                        <render answer="CIEL:112141" name="Tuberculosis" />
+                        <render answer="CIEL:111479" name="Viral hepatitis" />
+                        <render answer="CIEL:5355"   name="Toxoplasmosis" />
+                        <render answer="CIEL:113205" name="Rubella" />
+                        <render answer="CIEL:142963" name="Cytomegalovirus" />
+                        <render answer="CIEL:138688" name="Herpes" />
+                    </repeat>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vitals" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="pihcore.vitalSigns">
+        <div class="section-container">
+            <subform path="configuration/pih/subforms/vital-signs-infant-widget.xml"/>
+        </div>
+    </section>
+
+    <section id="newbornCondition" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="pihcore.newborn.condition">
+        <div class="section-container four-columns">
+            <div>
+                <p class="side-by-side">
+                    <label>
+                        <uimessage code="Weight"/>
+                    </label>
+                    <ifMode mode="VIEW" include="false">
+                        <span id="lastWeightKg" class="prior-obs-value"> </span>
+                        <br/>
+                    </ifMode>
+                    <obs conceptId="CIEL:5089" id="weight_kg" showUnits="emr.units.kilograms"
+                         unitsCssClass="append-to-value"/>
+                </p>
+
+                <p id="birthWeightBox" class="side-by-side hidden" >
+                    <span class="prior-obs-value">
+                        <label>
+                            <uimessage code="Birth Weight:"/>
+                        </label>
+                        <span id="birthWeightInfo"></span>
+                    </span>
+                </p>
+            </div>
+
+            <div>
+                <p>
+                    <label>
+                        <uimessage code="Length"/>
+                    </label>
+                    <obs conceptId="CIEL:5090" showUnits="true"/>
+                </p>
+                <p id="birthLengthBox" class="side-by-side hidden" >
+                    <span class="prior-obs-value">
+                        <label>
+                            <uimessage code="Birth Length:"/>
+                        </label>
+                        <span id="birthLengthInfo"></span>
+                    </span>
+                </p>
+            </div>
+
+            <div>
+                <label>
+                    <uimessage code="Head circumference"/>
+                </label>
+                <obs conceptId="CIEL:5314" showUnits="true"/>
+            </div>
+
+            <div>
+                <label>
+                    <uimessage code="mirebalais.vitals.muac.navigation.title"/>
+                </label>
+                <obs conceptId="CIEL:1343" id="muac_c"
+                     showUnits="true" unitsCssClass="append-to-value"/>
+            </div>
+        </div>
+    </section>
+
+    <section id="labs" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Lab results">
+        <div class="section-container four-columns">
+            <div>
+                <!-- Hb/Hemoglobin (CIEL:21) Test/Numeric with units -->
+                <label>
+                    <uimessage code="pihcore.lab.Hemoglobin"/>
+                </label>
+                <span class="small">
+                    <obs conceptId="CIEL:21" id="hemoglobin"
+                         showUnits="true" unitCssClass="append-to-value"/>
+                </span>
+
+            </div>
+
+            <div>
+                <!-- Serum glucose (CIEL:887) Test/Numeric with units-->
+                <label>
+                    <uimessage code="Blood glucose (RBG)" />
+                </label>
+                <span class="small">
+                    <obs conceptId="CIEL:887" id="glucose"
+                         showUnits="true" unitCssClass="append-to-value"/>
+                </span>
+            </div>
+
+            <div>
+                <p class="side-by-side">
+                    <!-- MRDT (aka Malaria rapid test) (CIEL:1643) Test/coded -->
+                    <label>
+                        <uimessage code="MRDT"/>
+                    </label>
+                    <br/>
+                    <span class="small">
+                        <obs conceptId="CIEL:1643" style="radio"
+                             answerConceptIds="CIEL:703,CIEL:664,CIEL:1138"
+                             answerSeparator="&lt;br&gt;"/>
+                    </span>
+                </p>
+            </div>
+
+            <div>
+                <!-- Transcutaneous bilirubin-->
+                <label>
+                    <uimessage code="pihcore.lab.tcB" />
+                </label>
+                <span class="small">
+                    <obs conceptId="PIH:21391" id="tcb"
+                         showUnits="true" />
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section id="exam" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Physical exam">
+        <div class="section-container">
+            <p>
+                <h4>
+                    <uimessage code="Umbilical cord stump"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:162121"
+                                     answerConceptId="{answer}" answerCode="{comment}"/>
+                            </template>
+                            <render normAb="normalObs" answer="CIEL:162122" comment="Clean" />
+                            <render normAb="normalObs" answer="CIEL:162120" comment="Dry" />
+                            <render normAb="abnormalObs" answer="CIEL:162124" comment="Moist" />
+                            <render normAb="abnormalObs" answer="PIH:1670" comment="Sticky"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about umbilical cord</label>
+                        <obs conceptId="CIEL:168722" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Eyes"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:163309"
+                                     answerConceptId="{answer}" answerCode="{comment}" />
+                            </template>
+                            <render normAb="normalObs"   answer="PIH:3236"    comment="Clear" />
+                            <render normAb="abnormalObs" answer="CIEL:127777" comment="Red eyes" />
+                            <render normAb="abnormalObs" answer="CIEL:160910" comment="Yellow eyes" />
+                            <render normAb="abnormalObs" answer="CIEL:168745" comment="Sticky eyes"/>
+                            <render normAb="abnormalObs" answer="CIEL:168747" comment="Sticky right eye"/>
+                            <render normAb="abnormalObs" answer="CIEL:168746" comment="Sticky left eye"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about eyes</label>
+                        <obs conceptId="CIEL:168722" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Skin color"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:1120"
+                                     answerConceptId="{answer}" answerCode="{comment}"/>
+                            </template>
+                            <render normAb="normalObs" answer="CIEL:1115" comment="Normal (pink)" />
+                            <render normAb="abnormalObs" answer="CIEL:143050" comment="Cyonosis (blue)" />
+                            <render normAb="abnormalObs" answer="CIEL:115368" comment="Jaundice"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about skin</label>
+                        <obs conceptId="CIEL:160981" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Urination"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:166358" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:148566"
+                                 answerSeparator="&lt;br /&gt;"
+                                 answerCodes="Normal (passed urine),Anuria (No urination)"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about urination</label>
+                        <obs conceptId="CIEL:166363" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="Stool"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <!-- ToDo:  Add meconium labels? -->
+                            <obs conceptId="CIEL:163640" style="radio"
+                                 answerConceptIds="CIEL:168748,CIEL:168749,CIEL:160910,CIEL:1107"
+                                 answerSeparator="&lt;br /&gt;" />
+                            <!-- answerCodes="Meconium,Brown/Green,Yellow,None"/ -->
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about stool</label>
+                        <obs conceptId="CIEL:160965" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="pihcore.exam.neuro_exam"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:1129" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:1116"/>
+                        </p>
+
+                        <p class="side-by-side">
+                            <label>
+                                <uimessage code="Seizures" />
+                            </label>
+                            <obs conceptId="PIH:206" style="radio"
+                                 answerConceptIds="CIEL:1065,CIEL:1066"
+                                 answerCodes="yes,no"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about neurological exam</label>
+                        <obs conceptId="PIH:11570" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="pihcore.exam.cardiac_exam"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:1124" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:562"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about cardiac exam</label>
+                        <obs conceptId="CIEL:163046" style="text" />
+                    </div>
+                </div>
+            </p>
+
+        </div>
+    </section>
+
+    <section id="scores" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Scores">
+        <div class="section-container ">
+            <div>
+                <label>
+                    <uimessage code="Modified Sick Neonatal Score (MSNS) (0-16)"/>
+                </label>
+                <p class="small">
+                    <obs conceptId="PIH:21780" />
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="dx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Diagnoses">
+        <div class="section-container">
+
+            <h3>
+                <label>
+                    <uimessage code="Reasons for admission" />
+                </label>
+            </h3>
+            <div class="two-columns">
+                <div>
+                    <repeat>
+                        <template>
+                            <obsgroup groupingConceptId="PIH:Visit Diagnoses" showIfEmpty="false">
+                                <obs conceptId="PIH:DIAGNOSIS" answerConceptId="{dxId}" answerCode="{message}"
+                                     style="checkbox"/>
+                            </obsgroup>
+                        </template>
+                        <render dxId="CIEL:121629" message="Anaemia" />
+                        <render dxId="CIEL:121519" message="Apnoea of newborn " />
+                        <render dxId="CIEL:157996" message="Birth asphyxia" />
+                        <render dxId="CIEL:143849" message="Congenital malformation" />
+                        <render dxId="CIEL:111523" message="Extreme prematurity" />
+                        <render dxId="CIEL:156720" message="Hypoxic ischemic encephalopathy of newborn (HIE)" />
+                        <render dxId="CIEL:116222" message="Low birth weight" />
+                        <render dxId="CIEL:140951" message="Macrosomia" />
+                        <render dxId="CIEL:116128" message="Malaria" />
+                    </repeat>
+                    <br/>
+                </div>
+                <div>
+                    <repeat>
+                        <template>
+                            <obsgroup groupingConceptId="PIH:Visit Diagnoses" showIfEmpty="false">
+                                <obs conceptId="PIH:DIAGNOSIS" answerConceptId="{dxId}" answerCode="{message}"
+                                     style="checkbox"/>
+                            </obsgroup>
+                        </template>
+                        <render dxId="CIEL:115381" message="Meconium aspiration (MAS)" />
+                        <render dxId="CIEL:133385" message="Necrotising enterocolitis (NEC)" />
+                        <render dxId="CIEL:115368" message="Neonatal jaundice" />
+                        <render dxId="CIEL:170788" message="Neonatal meningitis" />
+                        <render dxId="CIEL:143388" message="Neonatal seizures" />
+                        <render dxId="CIEL:226"    message="Neonatal sepsis" />
+                        <render dxId="CIEL:113841" message="Premature birth" />
+                        <render dxId="CIEL:127638" message="Respiratory distress of newborn (RDS)" />
+                        <render dxId="CIEL:112264" message="Transient tachpnea of newborn (TTN)" />
+                       </repeat>
+                    <br/>
+                </div>
+            </div>
+            <hr/>
+            <h3>
+                <label>
+                    <uimessage code="Other diagnoses" />
+                </label>
+            </h3>
+            <div id="data-collection">
+                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
+            </div>
+
+            <div id="encounter-diagnoses-target">
+            </div>
+
+            <p>
+                <!-- Free-text comment -->
+                <label>
+                    <uimessage code="pih.app.notes.summary"/>
+                </label>
+                <obs conceptId="CIEL:161011" style="textarea"/>
+            </p>
+
+        </div>
+    </section>
+
+    <section id="treatment" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Treatment">
+        <div class="section-container">
+            <div>
+                <p class="side-by-side">
+                    <label>
+                        <uimessage code="Feeding method"/>
+                    </label>
+                    <br/>
+                    <obs conceptId="CIEL:1151" style="radio"
+                         answerConceptIds="CIEL:5632,CIEL:5254"
+                         answerCodes="Breastfed,Formula"/>
+                    <br/>
+                    <obs conceptId="CIEL:168734" style="radio"
+                         answerConceptIds="CIEL:168743,CIEL:168735,CIEL:168742"
+                         answerCodes="Tube,Cup,Spoon"/>
+                </p>
+            </div>
+
+            <p class="side-by-side">
+                <label>
+                    <uimessage code="Air supply" />
+                </label>
+                <obs id="air" conceptId="CIEL:162739" style="radio"
+                     answerConceptIds="CIEL:162735,CIEL:162738,CIEL:165944" >
+                    <controls>
+                        <when value="CIEL:165944" thenDisplay="#cpap"/>
+                        <when value="CIEL:162738" thenDisplay="#oxy2"/>
+                    </controls>
+                </obs>
+            </p>
+
+            <div class="two-columns">
+                <div id="oxy2">
+                    <label>
+                        <uimessage code="o2"/> flow rate
+                    </label>
+                    <span class="small">
+                        <obs conceptId="CIEL:165986" showUnits="true"/>
+                    </span>
+                </div>
+                <div id="cpap">
+                    <label>
+                        <uimessage code="CPAP machine pressure"/>
+                    </label>
+                    <span class="small">
+                        <obs conceptId="PIH:20357" showUnits="cm-h2o"/>
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <br/>
+                <label>
+                    <uimessage code="Treatment plan" />
+                </label>
+                <obs conceptId="CIEL:163104" style="textarea" />
+            </div>
+        </div>
+    </section>
+
+    <section id="outcome" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Outcome">
+        <div class="section-container">
+
+            <p class="side-by-side">
+                <div id="disposition">
+                    <encounterDisposition id="encounter-disposition" />
+                    <subform path="configuration/pih/subforms/cause-of-death-tree-widget.xml"/>
+                </div>
+            </p>
+
+            <label>
+                <uimessage code="pih.app.notes.summary" />
+            </label>
+            <obs conceptId="CIEL:161011" style="textarea" />
+
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <submit submitClass="confirm right" submitCode="mirebalais.save"/>
+            <button type="button" class="cancel">
+                <uimessage code="emr.cancel"/>
+            </button>
+        </div>
+    </ifMode>
+
+</htmlform>

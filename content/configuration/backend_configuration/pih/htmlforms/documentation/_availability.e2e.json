@@ -690,7 +690,7 @@
       }
     },
     "newbornDailyProgress": {
-      "formUuid": "3eddc127-3417-4878-9210-88c55040535f",
+      "formUuid": "c54f4c4d-c56e-4d24-bd6f-9183317e58b6",
       "path": "newbornDailyProgress.xml",
       "offered": {
         "KGH": true,
@@ -722,7 +722,7 @@
       }
     },
     "newbornInitial": {
-      "formUuid": "18e9f245-c4c5-4af7-8a72-4bd8b67dcd86",
+      "formUuid": "c2137eea-8914-4465-9d9f-e1a09dc50851",
       "path": "newbornInitial.xml",
       "offered": {
         "KGH": true,

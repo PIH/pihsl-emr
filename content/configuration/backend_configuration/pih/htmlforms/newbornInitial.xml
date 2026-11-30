@@ -13,10 +13,10 @@
   -->
 
 <htmlform id="newborn-initial"
-          formUuid="18e9f245-c4c5-4af7-8a72-4bd8b67dcd86"
-          htmlformUuid="d19aa8c9-ca46-49bf-8b43-b4cb7f5c4c62"
+          formUuid="c2137eea-8914-4465-9d9f-e1a09dc50851"
+          htmlformUuid="f71483e1-b68c-4f81-8e59-77c1bf8fdbe6"
           formName="Newborn Initial"
-          formEncounterType="093b6ffc-e55a-461a-85cc-c6acf7714a23" formVersion="1.1">
+          formEncounterType="093b6ffc-e55a-461a-85cc-c6acf7714a23" formVersion="3.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction"/>
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
@@ -853,7 +853,7 @@
             <label>
                 <uimessage code="pih.app.notes.summary" />
             </label>
-            <obs conceptId="CIEL:161011" style="textarea" />
+            <obs conceptId="PIH:DISPOSITION COMMENTS" style="textarea" />
 
         </div>
     </section>

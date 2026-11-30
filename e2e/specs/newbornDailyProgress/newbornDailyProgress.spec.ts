@@ -39,7 +39,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 // Findings (the duplicate ids "glucose" (:426) and "when" (:265) are see _shared V10):
 //   V1 Low  :455, :482  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two inputs of one
 //                       concept, saved as indistinguishable obs (unconfirmed how EDIT re-binds them). Fix: separate concept.
-//   V2 Low  :645, :1053 CIEL:161011 ("Summary") is offered twice, in Diagnoses and in Outcome.
+//   V2 Low  Fixed (SL-1487) :645, :1054  CIEL:161011 ("Summary") was offered twice, in Diagnoses and in Outcome. The Outcome
+//                       summary now saves PIH:DISPOSITION COMMENTS (form version 3.0; older encounters open with _v2.0.xml).
 //   V3 Low  :124        `Number.isNaN(weight)` is on a string, so it is never true and "Not a valid number" can never show
 //                       (the numeric widget validates anyway). Fix: isNaN(Number(weight)).
 //   V4 Low  :52-70      the retrospective-time default runs once on load (as in newbornInitial V3); picking a past date later
@@ -52,8 +53,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   VW1 Medium :455, :482  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
 //                       its concept, so a lone eye comment is shown as the umbilical cord comment. TESTED below (test.fixme).
 //                       Fix: a separate concept for one of them.
-//   VW2 Medium :645, :1053 (V2 in VIEW) the same for the two summaries: a lone Outcome summary is shown in Diagnoses (with both filled the
-//                       two texts are swapped). TESTED below (test.fixme). Fix: a separate concept for one of them.
+//   VW2 Medium Fixed (SL-1487) :645, :1054  (V2 in VIEW) a lone Outcome summary was shown in Diagnoses, and with both filled the two
+//                       texts could be swapped. TESTED below.
 //   VW3 Low  :811 (and :927, same structure, not tested)  "Apnea of newborn" is a checkbox in an obsgroup of PIH:Visit Diagnoses that comes
 //                       after the diagnosis picker (:629). In VIEW the picker takes the group ("Secondary Diagnosis (Presumed) Apnea of newborn
 //                       [P28.4]" under Diagnoses) and the checkbox (showIfEmpty="false") is not rendered, so Respiration shows the
@@ -426,10 +427,9 @@ test.describe('newbornDailyProgress', () => {
     await expect(page.locator('.exam').nth(1).locator('.value')).toHaveText(['Discharge from the left eye']);
   });
 
-  // VW2 (Medium): the summary in Diagnoses (:645) and the one in Outcome (:1053) are the same concept (CIEL:161011; V2): a lone Outcome
-  // summary is shown in the Diagnoses section. Intended: shown in Outcome. Remove test.fixme() when the concepts differ.
+  // VW2 (Medium, fixed in SL-1487): the Outcome summary (:1054) used the concept of the Diagnoses summary (:645, CIEL:161011), so a lone
+  // Outcome summary was shown in Diagnoses. It now saves PIH:DISPOSITION COMMENTS.
   test('VW2: an Outcome summary is shown in the Outcome section, not in Diagnoses', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ index: 1 });
