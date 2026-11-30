@@ -13,10 +13,10 @@
   -->
 
 <htmlform id="newborn-daily"
-          formUuid="3eddc127-3417-4878-9210-88c55040535f"
-          htmlformUuid="0a17f122-c272-4cd6-a061-9d8ee1c4e9cc"
+          formUuid="c54f4c4d-c56e-4d24-bd6f-9183317e58b6"
+          htmlformUuid="900f430b-bf78-4b2d-a675-9c6d2bb9db22"
           formName="Newborn Daily Progress"
-          formEncounterType="7e42e652-89e7-4559-80fd-41f42826c98c" formVersion="1.1">
+          formEncounterType="7e42e652-89e7-4559-80fd-41f42826c98c" formVersion="3.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction"/>
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
@@ -1051,7 +1051,7 @@
             <label>
                 <uimessage code="pih.app.notes.summary" />
             </label>
-            <obs conceptId="CIEL:161011" style="textarea" />
+            <obs conceptId="PIH:DISPOSITION COMMENTS" style="textarea" />
 
         </div>
     </section>

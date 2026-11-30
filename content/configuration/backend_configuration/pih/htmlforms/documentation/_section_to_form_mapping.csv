@@ -55,12 +55,14 @@ ncd-initial.xml,Entry form,NCD Initial Consult,NCD Initial,2.0,ae06d311-1866-455
 ncd-initial_v1.0.xml,Entry form (older version),NCD Initial Consult,NCD Initial,1.0,ae06d311-1866-455b-8a64-126a9bd74171,4ac1c817-4f9a-4d87-872b-eb55eb5bf2b2
 newbornAdmissionNote.xml,Entry form,Admission,Newborn Admission,1.0,260566e1-c909-4d61-a96f-c1019291a09d,AA165115-CAB7-46DA-9B49-917091EE5540
 newbornAssessment.xml,Entry form,Newborn Assessment,Newborn Assessment,1.0,6444b8d4-407d-444d-aa15-d6dff204ed83,17e93a76-32d1-4435-a5e3-3068e305c2d7
-newbornDailyProgress.xml,Entry form,Newborn Daily Progress,Newborn Daily Progress,1.1,7e42e652-89e7-4559-80fd-41f42826c98c,3eddc127-3417-4878-9210-88c55040535f
+newbornDailyProgress.xml,Entry form,Newborn Daily Progress,Newborn Daily Progress,3.0,7e42e652-89e7-4559-80fd-41f42826c98c,c54f4c4d-c56e-4d24-bd6f-9183317e58b6
 newbornDailyProgress_v1.0.xml,Entry form (older version),Newborn Daily Progress,Newborn Daily Progress,1.0,7e42e652-89e7-4559-80fd-41f42826c98c,6575f0e6-fcae-47ef-9838-4129e60e2cbb
+newbornDailyProgress_v2.0.xml,Entry form (older version),Newborn Daily Progress,Newborn Daily Progress,2.0,7e42e652-89e7-4559-80fd-41f42826c98c,3eddc127-3417-4878-9210-88c55040535f
 newbornDischarge.xml,Entry form,Newborn Discharge,Newborn Discharge,1.1,153d3182-c76f-4047-b7f2-d83cf967b206,edb9d20b-6537-4593-9002-152bd3b61605
 newbornDischarge_v1.0.xml,Entry form (older version),Newborn Discharge,Newborn Discharge,1.0,153d3182-c76f-4047-b7f2-d83cf967b206,0f7174d7-4e23-4df7-ac97-c892af657bbe
-newbornInitial.xml,Entry form,Newborn Initial,Newborn Initial,1.1,093b6ffc-e55a-461a-85cc-c6acf7714a23,18e9f245-c4c5-4af7-8a72-4bd8b67dcd86
+newbornInitial.xml,Entry form,Newborn Initial,Newborn Initial,3.0,093b6ffc-e55a-461a-85cc-c6acf7714a23,c2137eea-8914-4465-9d9f-e1a09dc50851
 newbornInitial_v1.0.xml,Entry form (older version),Newborn Initial,Newborn Initial,1.0,093b6ffc-e55a-461a-85cc-c6acf7714a23,9f84aa9d-b6a0-4c2b-be36-1a8f96d8bc79
+newbornInitial_v2.0.xml,Entry form (older version),Newborn Initial,Newborn Initial,2.0,093b6ffc-e55a-461a-85cc-c6acf7714a23,18e9f245-c4c5-4af7-8a72-4bd8b67dcd86
 nicuTriage.xml,Entry form,NICU Triage,NICU Triage,1.0,fb4318dd-cca9-4d20-bb31-0d4eba947d74,83acacb4-eba6-4573-83e7-5d2e468deb50
 outpatient-followup.xml,Entry form,SL Outpatient Followup,Outpatient Followup,2.0,d8a038b5-90d2-43dc-b94b-8338b76674f3,4CE4BA22-16B2-4C85-9B07-5E3696490BC8
 outpatient-followup_v1.0.xml,Entry form (older version),SL Outpatient Followup,Outpatient Followup,1.0,d8a038b5-90d2-43dc-b94b-8338b76674f3,41913f5d-b287-4979-84e4-aed30e2f0a1b

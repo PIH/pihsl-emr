@@ -35,7 +35,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   V1 Low  :547, :574  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two text
 //                       inputs of one concept, saved as two indistinguishable obs (unconfirmed how EDIT re-binds them).
 //                       Fix: a separate concept for one of them.
-//   V2 Low  :775, :856  CIEL:161011 ("Summary") is offered twice, in Diagnoses and in Outcome: two textareas of one concept.
+//   V2 Low  Fixed (SL-1487) :775, :856  CIEL:161011 ("Summary") was offered twice, in Diagnoses and in Outcome. The Outcome
+//                       summary now saves PIH:DISPOSITION COMMENTS (form version 3.0; older encounters open with _v2.0.xml).
 //   V3 Low  :44-62      the "retrospective data entry" default runs once on load; changing the date in the widget never
 //                       resets the time, and `currentEncounterDate` is an undeclared global. Fix: bind it to the date change.
 //   V4 Info :218        location widget uses tags="MCH Triage Location" (as in the triage form) while the form is offered at
@@ -44,8 +45,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   VW1 Medium :547, :574  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
 //                       its concept, so a lone eye comment is shown as the umbilical cord comment. TESTED below (test.fixme).
 //                       Fix: a separate concept for one of them.
-//   VW2 Medium :775, :856  (V2 in VIEW) the same for the two summaries: a lone Outcome summary is shown in Diagnoses (with both filled
-//                       the two texts are swapped). TESTED below (test.fixme). Fix: a separate concept for one of them.
+//   VW2 Medium Fixed (SL-1487) :775, :856  (V2 in VIEW) a lone Outcome summary was shown in Diagnoses, and with both filled the two
+//                       texts could be swapped. TESTED below.
 //   VW3 Medium Fixed (SL-1490) :230  the Overview section (Presenting history, Condition at admission, Clinical adverse effect: all inputs)
 //                       was inside <ifMode mode="VIEW" include="false">, so what was entered was never shown in VIEW (in
 //                       newbornDischarge/newbornDailyProgress that wrapper hides read-only lookups only). The ifMode is removed. TESTED below.
@@ -333,14 +334,13 @@ test.describe('newbornInitial', () => {
     await expect(page.locator('.exam').nth(1).locator('.value')).toHaveText(['Discharge from the left eye']);
   });
 
-  // VW2 (Medium): the summary in Diagnoses (:777) and the one in Outcome (:857) are the same concept (CIEL:161011); a lone Outcome
-  // summary is shown in the Diagnoses section. Intended: it is shown in Outcome. Remove test.fixme() when the concepts differ.
+  // VW2 (Medium, fixed in SL-1487): the Outcome summary (:856) used the concept of the Diagnoses summary (:775, CIEL:161011), so a lone
+  // Outcome summary was shown in Diagnoses. It now saves PIH:DISPOSITION COMMENTS.
   test('VW2: an Outcome summary is shown in the Outcome section, not in Diagnoses', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ label: 'NICU' });
-    await page.locator('#outcome textarea').fill('Discharged to the ward');
+    await page.locator('#outcome textarea[id^=w]').fill('Discharged to the ward');
     await saveButton(page).click();
     await new EntryFormPage(page, FORM).expectSaved();
     const [encounter] = await getPatientEncounters(api, context.patient.uuid);
