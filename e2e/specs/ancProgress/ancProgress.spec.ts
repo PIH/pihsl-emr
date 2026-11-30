@@ -44,8 +44,8 @@ import {
 //                    foetus 2/3 hides it until "Show more" is clicked (twins ticked is the only other trigger). Fix: look
 //                    at the foetus inputs, e.g. '#fetus-hr-N input'.   (TESTED, test.fixme)
 //   V2 Low    :473   id="ob-us={0}" ('=' instead of '-') renders ids "ob-us=1".."ob-us=3"; unusable as a CSS id selector.
-//   V3 Low    :578, :603  two "Notes" textareas on the same concept CIEL:161011 (Diagnosis and Outcome sections); both are
-//                    saved as separate obs of one concept, so a reader cannot tell which section a note came from.
+//   V3 Low    Fixed (SL-1488) :578, :603  the two "Notes" textareas (Diagnosis and Outcome sections) were both CIEL:161011, so a reader
+//                    could not tell which section a note came from. The Outcome note now saves PIH:DISPOSITION COMMENTS (form 2.0).
 //   V4 Low    :71-77 the LMP date is formatted as 'yyyy-MM-dd' and parsed with new Date(), i.e. as UTC midnight, then
 //                    shown in the browser's time zone: EDD is one day early in time zones west of UTC (not Sierra Leone).
 //   V5 Info   :369-373 "twins or triplets" (PIH:DIAGNOSIS = Multiple gestation inside a PIH:Visit Diagnoses group) and the
@@ -54,9 +54,8 @@ import {
 //                    foetus 2 had more members than foetus 1, foetus 2's values were shown under "Foetus 1" and foetus 1's under "Foetus 2", and a
 //                    lone foetus 2 came back as foetus 1. Each group now saves a hidden "Fetus number" (PIH:21882 = 1st/2nd/3rd, PIH:7428-7430)
 //                    that HFE matches on. (TESTED)
-//   VW2 Medium :578, :603 (V3 in VIEW) the two "Notes" are one concept, so a note typed only in Outcome is shown under Diagnosis and the Outcome
-//                    notes stay blank in VIEW (the first widget takes the first obs). With both filled, the two notes were seen swapped between
-//                    the sections in one of two runs (the obs order is not fixed). Fix: use two different concepts. (TESTED, test.fixme)
+//   VW2 Medium Fixed (SL-1488) :578, :603 (V3 in VIEW) the two "Notes" were one concept, so a note typed only in Outcome was shown under
+//                    Diagnosis, and with both filled the two notes could be swapped. The Outcome note now saves PIH:DISPOSITION COMMENTS. (TESTED)
 
 const FORM = 'ancProgress.xml';
 
@@ -297,8 +296,8 @@ test.describe('ancProgress', () => {
       'Amniotic fluid level on ultrasound, qualitative: Normal',
       'Overall condition: Satisfactory',
       'Visit Diagnoses: Multiple gestation, Secondary', // twins checkbox survives CleanDiagnosisConstructAction
-      'Free text comment: Diagnosis section note', // V3: both Notes boxes are saved on the same concept
-      'Free text comment: Outcome section note',
+      'Free text comment: Diagnosis section note',
+      'Disposition comment: Outcome section note', // V3/VW2 (SL-1488): the Outcome note has its own concept
     ];
     expect(expected.filter((e) => !displays.includes(e))).toEqual([]);
     expect(await pregnancyEnrollments(api, context.patient.uuid)).toContain('Pregnancy');
@@ -306,8 +305,9 @@ test.describe('ancProgress', () => {
     // VIEW: every saved value is shown (the diagnoses come from the diagnosis widget, not a span.value)
     const view = await ViewFormPage.open(page, FORM, encounters[0].uuid);
     expect((await viewMismatches(api, view, encounters[0].uuid, VIEW_LABELS)).filter((m) => !m.startsWith('Diagnosis'))).toEqual([]);
-    // (the labels are short: check them as whole selected options too; the two empty values are the hidden EDD block). Sorted: the two Notes
-    // are one concept and HFE gives them to the two widgets in either order (VW2).
+    // (the labels are short: check them as whole selected options too; the two empty values are the hidden EDD block). Sorted.
+    await expect(view.page.locator('#diagnosis .value').filter({ hasText: 'Diagnosis section note' })).toHaveCount(1);
+    await expect(view.page.locator('#outcome .value').filter({ hasText: 'Outcome section note' })).toHaveCount(1);
     expect((await view.valueTexts()).filter((t) => t !== '').sort()).toEqual(
       [
         '[X] B',
@@ -442,10 +442,9 @@ test.describe('ancProgress', () => {
     await expect(page.locator('#fetus-hr-1 input')).toHaveValue('');
   });
 
-  // VW2 (Medium): the Diagnosis and Outcome "Notes" are two widgets on one concept (V3), and HFE fills them in order: a note typed only under
-  // Outcome is shown under Diagnosis in VIEW. Intended: shown under Outcome. Remove test.fixme() when fixed.
+  // VW2 (Medium, fixed in SL-1488): the Diagnosis and Outcome "Notes" were two widgets on one concept (V3), so a note typed only under
+  // Outcome was shown under Diagnosis. The Outcome note now saves PIH:DISPOSITION COMMENTS.
   test('VIEW: a note typed only under Outcome is shown under Outcome (VW2)', async ({ page, api }) => {
-    test.fixme();
     await pickProviderAndLocation(page);
     await page.locator('#outcome textarea:visible').fill('Outcome section note');
     await saveForm(page);
@@ -455,6 +454,16 @@ test.describe('ancProgress', () => {
     const view = await ViewFormPage.open(page, FORM, encounter.uuid);
     await expect(view.page.locator('#outcome .value').filter({ hasText: 'Outcome section note' })).toHaveCount(1);
     await expect(view.page.locator('#diagnosis .value')).toHaveCount(0);
+
+    await page.goto(
+      SectionFormPage.editUrl(FORM, {
+        patient: context.patient,
+        encounter: { uuid: encounter.uuid, visitUuid: context.visitUuid },
+      }),
+    );
+    await expect(page.locator('#buttons input.submitButton')).toBeVisible();
+    await expect(page.locator('#outcome textarea:visible')).toHaveValue('Outcome section note');
+    await expect(page.locator('#diagnosis textarea:visible')).toHaveValue('');
   });
 
   // The EDD and gestational age block is computed by the ENTER/EDIT script only (by design): in VIEW it stays hidden (class "hidden").

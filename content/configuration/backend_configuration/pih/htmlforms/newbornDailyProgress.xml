@@ -46,7 +46,42 @@
             <variant locale="en" value="If yes, specify type and volume"/>
             <variant locale="fr" value="Si oui, préciser le type et le volume"/>
         </code>
+        <code name="preO2Sat">
+            <variant locale="en" value="Preductal O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="Preductal SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+        <code name="postO2Sat">
+            <variant locale="en" value="Postductal O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="Postductal SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
     </translations>
+
+    <!-- Postductal difference (SL-1478, as on Newborn Discharge): preductal minus postductal O2 sat, calculated on the
+         page and not saved. Red when it is more than 5, empty when either value is missing. Runs in ENTER, EDIT and VIEW. -->
+    <script type="text/javascript">
+        jq(document).ready(function() {
+            function ductalValue(id) {
+                const input = jq('#' + id + ' input[type="text"]');
+                const text = (input.length ? input.val() : jq('#' + id + ' .value').text()).trim();
+                return text === '' ? NaN : Number(text);
+            }
+            function showPostductalDifference() {
+                const pre = ductalValue('preDuctalO2');
+                const post = ductalValue('postDuctalO2');
+                const ok = Number.isFinite(pre) &amp;&amp; Number.isFinite(post);
+                const red = ok &amp;&amp; (pre - post) &gt; 5;
+                const input = jq('input#postductalDifference');
+                if (input.length) {
+                    input.val(ok ? String(pre - post) : '').toggleClass('triage-label-red', red);
+                } else {
+                    jq('span#postductalDifference').text(ok ? String(pre - post) : '');
+                    jq('#postductalDiffDiv').toggleClass('triage-label-red', red);
+                }
+            }
+            jq('.o2SatValue input[type="text"]').on('change keyup', showPostductalDifference);
+            showPostductalDifference();
+        });
+    </script>
 
 <ifMode mode="ENTER" include="true">
     <script type="text/javascript">
@@ -351,7 +386,8 @@
             <table>
                 <tr>
                     <td>
-                        <div class="four-columns">
+                        <!-- eight-columns: the 7 fields share the row equally (there is no seven-columns class) -->
+                        <div class="eight-columns">
                             <div>
                                 <p class="side-by-side">
                                     <label>
@@ -405,6 +441,37 @@
                                 </label>
                                 <obs conceptId="CIEL:1343" id="muac_c"
                                      showUnits="true" unitsCssClass="append-to-value"/>
+                            </div>
+
+                            <div>
+                                <label>
+                                    <uimessage code="preO2Sat"/>
+                                </label>
+                                <obs conceptId="CIEL:170398" id="preDuctalO2" class="o2SatValue"
+                                     showUnits="emr.units.percent" unitsCssClass="append-to-value"/>
+                            </div>
+
+                            <div>
+                                <label>
+                                    <uimessage code="postO2Sat"/>
+                                </label>
+                                <obs conceptId="CIEL:170399" id="postDuctalO2" class="o2SatValue"
+                                     showUnits="emr.units.percent" unitsCssClass="append-to-value"/>
+                            </div>
+
+                            <div id="postductalDiffDiv">
+                                <label>
+                                    <uimessage code="pihcore.postductalDifference"/>
+                                </label>
+                                <span class="obs-field">
+                                    <ifMode mode="VIEW" include="false">
+                                        <input id="postductalDifference" type="text" size="5" disabled="disabled"></input>
+                                    </ifMode>
+                                    <ifMode mode="VIEW" include="true">
+                                        <span id="postductalDifference" class="value"></span>
+                                    </ifMode>
+                                    <span class="append-to-value">%</span>
+                                </span>
                             </div>
                         </div>
                     </td>

@@ -324,15 +324,15 @@
                                 <uimessage code="Presentation and position:"/>
                             </label>
                             <br/>
-                            <obs id="presentation"
+                            <obs id="presentation-{0}"
                                  conceptId="CIEL:160090" style="radio"
                                  answerSeparator="&lt;br /&gt;">
                                 <controls>
-                                    <when value="CIEL:5622" thenDisplay="#other-presentation"/>
+                                    <when value="CIEL:5622" thenDisplay="#other-presentation-{0}"/>
                                 </controls>
                             </obs>
                         </p>
-                        <div id="other-presentation">
+                        <div id="other-presentation-{0}">
                             <label>
                                 <uimessage code="zl.ifOtherSpecify"/>
                             </label>
