@@ -404,9 +404,13 @@
                 h6 {text-align: center;}
             </style>
 
-            <repeat with="['1'],['2'],['3']">
+            <!-- SL-1489: each foetus group saves a hidden "Fetus number" (1st, 2nd, ...), so on VIEW/EDIT
+                 HTML Form Entry puts every saved group back under its own foetus instead of filling the
+                 slots in order (identical slots tie, so a lone foetus 2 would show under foetus 1) -->
+            <repeat with="['1','PIH:7428'],['2','PIH:7429'],['3','PIH:7430']">
                 <span id="fetus-{0}" class="fetus">
-                    <obsgroup groupingConceptId="CIEL:165381" showIfEmpty="false">
+                    <obsgroup groupingConceptId="CIEL:165381" showIfEmpty="false"
+                              hiddenConceptId="PIH:21882" hiddenAnswerConceptId="{1}">
                         <h6>~~~~~~~~~~~~~ Foetus {0} ~~~~~~~~~~~~~</h6>
 
                         <div class="two-columns">

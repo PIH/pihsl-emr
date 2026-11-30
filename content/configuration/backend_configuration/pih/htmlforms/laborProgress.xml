@@ -340,9 +340,13 @@
                     </div>
                 </div>
 
-                <repeat with="['1'],['2'],['3'],['4']">
+                <!-- SL-1489: each foetus group saves a hidden "Fetus number" (1st, 2nd, ...), so on VIEW/EDIT
+                     HTML Form Entry puts every saved group back under its own foetus instead of filling the
+                     slots in order (identical slots tie, so a lone foetus 2 would show under foetus 1) -->
+                <repeat with="['1','PIH:7428'],['2','PIH:7429'],['3','PIH:7430'],['4','PIH:21881']">
                     <span id="fetus-{0}" class="fetus">
-                        <obsgroup groupingConceptId="CIEL:165381" showIfEmpty="false">
+                        <obsgroup groupingConceptId="CIEL:165381" showIfEmpty="false"
+                                  hiddenConceptId="PIH:21882" hiddenAnswerConceptId="{1}">
                             <h6>------- {0} -------</h6>
 
                             <div class="three-columns in-line">
@@ -352,15 +356,18 @@
                                             <uimessage code="pihcore.fetalPresentation"/>
                                         </label>
                                         <br/>
+                                        <!-- SL-1468: the answers as the form listed them (alphabetically), with Other last, just above its
+                                             "if other, specify" box; the box id carries the foetus number, so Other only opens this foetus's box -->
                                         <obs id="fetus-presentation-{0}"
                                              conceptId="CIEL:160090" style="radio"
+                                             answerConceptIds="CIEL:146922,CIEL:164149,CIEL:160091,CIEL:144433,CIEL:118388,CIEL:164150,CIEL:139814,CIEL:115808,CIEL:164148,CIEL:166357,CIEL:113617,CIEL:112259,CIEL:5622"
                                              answerSeparator="&lt;br /&gt;">
                                             <controls>
-                                                <when value="CIEL:5622" thenDisplay="#other-presentation"/>
+                                                <when value="CIEL:5622" thenDisplay="#other-presentation-{0}"/>
                                             </controls>
                                         </obs>
                                     </p>
-                                    <div id="other-presentation">
+                                    <div id="other-presentation-{0}">
                                         <label>
                                             <uimessage code="zl.ifOtherSpecify"/>
                                         </label>
