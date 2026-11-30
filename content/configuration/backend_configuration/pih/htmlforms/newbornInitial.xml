@@ -227,35 +227,33 @@
 
     <enrollInProgram programId="Infant" locationTag="Program Location " />
 
-    <ifMode mode="VIEW" include="false">
-        <section id="Overview" sectionTag="fieldset" headerTag="legend" headerStyle="title"
-                 headerCode="Overview">
-            <div class="section-container">
-                <p>
-                    <obs conceptId="CIEL:1390" labelText="Presenting history"
-                         style="textarea" />
-                </p>
+    <section id="Overview" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Overview">
+        <div class="section-container">
+            <p>
+                <obs conceptId="CIEL:1390" labelText="Presenting history"
+                     style="textarea" />
+            </p>
 
-                <p class="list-inline-extra-wide">
-                    <label>
-                        <uimessage code="Condition at admission"/>
-                    </label>
-                    <obs id="outcome-condition" conceptId="CIEL:160116" style="radio"
-                         answerConceptIds="PIH:GOOD,CIEL:159406,CIEL:159407,CIEL:167806"
-                         answerCodes="good,fair,poor,very poor"/>
-                </p>
+            <p class="list-inline-extra-wide">
+                <label>
+                    <uimessage code="Condition at admission"/>
+                </label>
+                <obs id="outcome-condition" conceptId="CIEL:160116" style="radio"
+                     answerConceptIds="PIH:GOOD,CIEL:159406,CIEL:159407,CIEL:167806"
+                     answerCodes="good,fair,poor,very poor"/>
+            </p>
 
-                <p class="list-inline-extra-wide">
-                    <label>
-                        <uimessage code="Clinical adverse effect (in past 24 hours)"/>
-                    </label>
-                    <obs conceptId="CIEL:162871" style="radio"
-                         answerConceptIds="CIEL:1065,CIEL:1066"
-                         answerCodes="yes,no"/>
-                </p>
-            </div>
-        </section>
-    </ifMode>
+            <p class="list-inline-extra-wide">
+                <label>
+                    <uimessage code="Clinical adverse effect (in past 24 hours)"/>
+                </label>
+                <obs conceptId="CIEL:162871" style="radio"
+                     answerConceptIds="CIEL:1065,CIEL:1066"
+                     answerCodes="yes,no"/>
+            </p>
+        </div>
+    </section>
 
     <section id="outborn" sectionTag="fieldset" headerTag="legend"
              headerStyle="title" headerCode="Outborn history">
