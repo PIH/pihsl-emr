@@ -11,13 +11,12 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 // Newborn Initial in the visit) is not exercised.
 //
 // Conditions in the form, from documentation inventory (newbornInitial.inv.md):
-//   when #d-location = Other    :314  show #delivery-location-other
-//   when #transport = Other     :335  show #other-transport
-//   when #air = CPAP            :809  show #cpap;   when #air = Supplemental oxygen  :810  show #oxy2
+//   when #d-location = Other    :312  show #delivery-location-other
+//   when #transport = Other     :333  show #other-transport
+//   when #air = CPAP            :807  show #cpap;   when #air = Supplemental oxygen  :808  show #oxy2
 //   ifMode ENTER                :43   retrospective-date script (below)
-//   ifMode VIEW include=false   :66, :208, :230, :420, :862  scripts, heading, Overview section, last-weight spans, buttons
-//                               (ENTER renders them: one smoke assertion below; the VIEW test asserts the heading, the last-weight
-//                               span and the buttons are absent; the Overview is VW3)
+//   ifMode VIEW include=false   :66, :208, :418, :861  scripts, heading, last-weight spans, buttons
+//                               (the VIEW test asserts the heading, the last-weight span and the buttons are absent)
 // Scripts: :44-62 (ENTER) if the encounter date is not today at load, set the time widgets to 00:00 (runs once on load, so
 //   picking a past date afterwards keeps the current time). :67-193 (ENTER/EDIT): .normalObs/.abnormalObs checkboxes inside one
 //   .exam block are mutually exclusive; setUpNextAndSubmitButtons(); REST GET of the patient's encounters up to the encounter
@@ -32,24 +31,24 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   conditional details (delivery location text, CPAP pressure) and no value for what was left empty. The "when" show/hide controls are
 //   JavaScript and cannot be checked in the loaded HTML.
 //
-// Findings (the duplicate id="glucose" at :494 is see _shared V10):
-//   V1 Low  :549, :576  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two text
+// Findings (the duplicate id="glucose" at :491 is see _shared V10):
+//   V1 Low  :547, :574  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two text
 //                       inputs of one concept, saved as two indistinguishable obs (unconfirmed how EDIT re-binds them).
 //                       Fix: a separate concept for one of them.
-//   V2 Low  :777, :857  CIEL:161011 ("Summary") is offered twice, in Diagnoses and in Outcome: two textareas of one concept.
+//   V2 Low  :775, :856  CIEL:161011 ("Summary") is offered twice, in Diagnoses and in Outcome: two textareas of one concept.
 //   V3 Low  :44-62      the "retrospective data entry" default runs once on load; changing the date in the widget never
 //                       resets the time, and `currentEncounterDate` is an undeclared global. Fix: bind it to the date change.
 //   V4 Info :218        location widget uses tags="MCH Triage Location" (as in the triage form) while the form is offered at
 //                       "NICU Location": the options are NICU and Triage | MCOE, no location is preselected for the
 //                       harness session (MCH OPD) and the location is required (tested).
-//   VW1 Medium :549, :576  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
+//   VW1 Medium :547, :574  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
 //                       its concept, so a lone eye comment is shown as the umbilical cord comment. TESTED below (test.fixme).
 //                       Fix: a separate concept for one of them.
-//   VW2 Medium :777, :857  (V2 in VIEW) the same for the two summaries: a lone Outcome summary is shown in Diagnoses (with both filled
+//   VW2 Medium :775, :856  (V2 in VIEW) the same for the two summaries: a lone Outcome summary is shown in Diagnoses (with both filled
 //                       the two texts are swapped). TESTED below (test.fixme). Fix: a separate concept for one of them.
-//   VW3 Medium :230  the Overview section (Presenting history, Condition at admission, Clinical adverse effect: all inputs) is in
-//                       <ifMode mode="VIEW" include="false">, so what was entered is never shown in VIEW (in newbornDischarge/newbornDailyProgress
-//                       that wrapper hides read-only lookups only). TESTED below (test.fixme). Fix: drop the ifMode, or wrap only a heading.
+//   VW3 Medium Fixed (SL-1490) :230  the Overview section (Presenting history, Condition at admission, Clinical adverse effect: all inputs)
+//                       was inside <ifMode mode="VIEW" include="false">, so what was entered was never shown in VIEW (in
+//                       newbornDischarge/newbornDailyProgress that wrapper hides read-only lookups only). The ifMode is removed. TESTED below.
 
 const FORM = 'newbornInitial.xml';
 const NEWBORN_INITIAL_ENCOUNTER_TYPE_UUID = '093b6ffc-e55a-461a-85cc-c6acf7714a23';
@@ -156,7 +155,6 @@ test.describe('newbornInitial', () => {
   test('without earlier weights the birth weight box stays hidden', async ({ page }) => {
     await open(page);
     await expect(page.locator('#birthWeightBox')).toBeHidden();
-    await expect(page.locator('#Overview')).toBeVisible(); // ifMode VIEW include=false :230 (ENTER renders it)
   });
 
   test('saving without a location does not save', async ({ page }) => {
@@ -352,11 +350,12 @@ test.describe('newbornInitial', () => {
     await expect(page.locator('#outcome .value')).toHaveText(['Discharged to the ward']);
   });
 
-  // VW3 (Medium): the whole Overview section (presenting history, condition at admission, clinical adverse effect: three inputs) is inside
-  // <ifMode mode="VIEW" include="false"> (:230), so none of it is shown in VIEW. Intended: shown (the sibling forms hide only their read-only
-  // lookups). Remove test.fixme() when the ifMode is removed.
-  test('VW3: the Overview answers (presenting history, condition at admission) are shown in VIEW', async ({ page, api }) => {
-    test.fixme();
+  // VW3 (fixed, SL-1490): the Overview section (presenting history, condition at admission, clinical adverse effect) used to be inside
+  // <ifMode mode="VIEW" include="false">, so none of it was shown in VIEW.
+  test('VW3: the Overview answers (presenting history, condition at admission, adverse effect) are shown in VIEW (SL-1490)', async ({
+    page,
+    api,
+  }) => {
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ label: 'NICU' });
@@ -367,10 +366,8 @@ test.describe('newbornInitial', () => {
     await new EntryFormPage(page, FORM).expectSaved();
     const [encounter] = await getPatientEncounters(api, context.patient.uuid);
 
-    const view = await ViewFormPage.open(page, FORM, encounter.uuid);
-    const shown = await view.valueTexts();
-    for (const expected of ['Born outside, brought by motorbike', '[X] fair', '[X] yes']) {
-      expect(shown, expected).toContain(expected);
-    }
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid);
+    await expect(view.root.locator('#Overview legend')).toHaveText('Overview');
+    await expect(view.root.locator('#Overview .value')).toHaveText(['Born outside, brought by motorbike', '[X] fair', '[X] yes']);
   });
 });
