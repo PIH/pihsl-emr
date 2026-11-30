@@ -30,7 +30,7 @@ One spec per form, in `specs/<xml file name without .xml>/`. *Form name*, *Form 
 |---|---|---|---|---|---|
 | `ancFollowup.xml` | Prenatal Followup | 3.1 | `0ad6338a-086d-4fb8-9926-332753b0cf19` | ANC Followup | `00e5e946-90ec-11e8-9eb6-529269fb1459` |
 | `ancIntake.xml` | ANC First Visit (Initial) | 3.1 | `a3b04938-1da7-4582-8b66-c9575790b63b` | ANC Intake | `00e5e810-90ec-11e8-9eb6-529269fb1459` |
-| `ancProgress.xml` | ANC Progress | 1.0 | `abec7eeb-3db4-450e-a254-3d6c01515976` | ANC Progress | `ce67f875-726f-4314-abd5-6bcaec10d273` |
+| `ancProgress.xml` | ANC Progress | 2.0 | `c4bcf320-7651-4064-bb00-d044846f470a` | ANC Progress | `ce67f875-726f-4314-abd5-6bcaec10d273` |
 | `ayfsFollowup.xml` | AYFS Followup | 1.0 | `2db3e8df-f950-493f-85b2-90a9477cd02f` | AYFS Followup | `73399721-644e-494b-86c9-5dd345072db3` |
 | `ayfsIntake.xml` | AYFS Initial | 1.0 | `c225bf8c-40ff-4911-83e0-44c876bc3865` | AYFS Initial | `1f3375af-fd9e-42a9-954e-99533ee15de9` |
 | `ballardScore.xml` | Ballard Score | 1.0 | `ca499bac-1a8d-4d92-8b36-8b30ab771f12` | Ballard Score | `8e027b32-13de-491b-9f29-534d21a48f0d` |

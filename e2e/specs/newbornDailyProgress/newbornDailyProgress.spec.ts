@@ -2,7 +2,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { test, expect, type EntryContext } from '../../core';
 import { MCH_OPD_LOCATION_UUID } from '../../core/constants';
 import { getEncounterObs, getPatientEncounters } from '../../commands';
-import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProvider, VISIT_PAGE_URL } from '../../pages';
+import { EntryFormPage, SectionFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProvider, VISIT_PAGE_URL } from '../../pages';
 
 // newbornDailyProgress.xml: "Newborn Daily Progress" (one per day of the NICU stay): read-only overview of the birth data
 // recorded earlier in the visit, infant vitals, condition, labs, exam, scores, diagnoses, inputs (feeding, IV, respiration,
@@ -27,6 +27,9 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   encounters in the same visit -> #birthWeightBox / #birthLengthBox / #lastWeightKg; on change of #weight_kg, if birth weight
 //   exists and weight / birth weight <= 90% show "Weight is 10% less than birth weight" in the field's .field-error (does not
 //   block Save).
+// Postductal difference (SL-1478, same fields as newbornDischarge): Preductal (CIEL:170398) and Postductal (CIEL:170399) O2 sat in
+//   Newborn Condition; a script (ENTER, EDIT and VIEW) shows preductal minus postductal in #postductalDifference (not saved), red
+//   (triage-label-red) above 5 and empty while either value is missing.
 // Side effects on save: enrollInProgram Infant (:259, locationTag "Program Location "), CleanDiagnosisConstructAction and
 //   ApplyDispositionAction (:21-22). No order. Provider and location are required (shared subform).
 // VIEW is covered by 'VIEW: ...' (a filled form saved, then rendered with viewEncounterWithHtmlForm): every saved value is shown with the
@@ -239,6 +242,58 @@ test.describe('newbornDailyProgress', () => {
     await weight.blur();
     await page.waitForTimeout(500); // the warning, when it applies, is set after 100 ms
     await expect(page.locator('#weight_kg .field-error')).toBeHidden();
+  });
+
+  // SL-1478: Preductal and Postductal O2 sat with the calculated difference (as on Newborn Discharge)
+  test.describe('postductal difference', () => {
+    const fillSats = async (page: Page, pre: string, post: string) => {
+      await page.locator('#preDuctalO2 input[type=text]').fill(pre);
+      await page.locator('#preDuctalO2 input[type=text]').blur();
+      await page.locator('#postDuctalO2 input[type=text]').fill(post);
+      await page.locator('#postDuctalO2 input[type=text]').blur();
+    };
+
+    test('preductal minus postductal is shown in Newborn Condition, red above 5, empty when a value is missing', async ({ page }) => {
+      await open(page);
+      const diff = page.locator('#newbornCondition #postductalDifference');
+      await expect(diff).toHaveValue('');
+      await expect(diff).toBeDisabled();
+      await fillSats(page, '98', '90');
+      await expect(diff).toHaveValue('8');
+      await expect(diff).toHaveClass(/triage-label-red/);
+      await fillSats(page, '95', '90');
+      await expect(diff).toHaveValue('5');
+      await expect(diff).not.toHaveClass(/triage-label-red/);
+      await fillSats(page, '98', '');
+      await expect(diff).toHaveValue('');
+      await expect(diff).not.toHaveClass(/triage-label-red/);
+    });
+
+    test('saves both saturations (not the difference); VIEW and EDIT show the difference', async ({ page, api }) => {
+      await open(page);
+      await selectDefaultProvider(page);
+      await page.locator('#encounterLocation select').selectOption({ index: 1 });
+      await fillSats(page, '98', '90');
+      await saveButton(page).click();
+      await new EntryFormPage(page, FORM).expectSaved();
+      const [encounter] = (await getPatientEncounters(api, context.patient.uuid)).filter((e) => e.encounterType.uuid !== NEWBORN_INITIAL_ENCOUNTER_TYPE_UUID);
+      const displays = (await getEncounterObs(api, encounter.uuid)).map((o) => o.display).sort();
+      expect(displays).toHaveLength(2);
+      expect(displays.filter((d) => /: 98\.0$|: 98$/.test(d))).toHaveLength(1);
+      expect(displays.filter((d) => /: 90\.0$|: 90$/.test(d))).toHaveLength(1);
+
+      const view = await ViewFormPage.open(page, FORM, encounter.uuid);
+      await expect(view.root.locator('#preDuctalO2 .value')).toHaveText('98');
+      await expect(view.root.locator('#postDuctalO2 .value')).toHaveText('90');
+      await expect(view.root.locator('#postductalDifference')).toHaveText('8');
+      await expect(view.root.locator('#postductalDiffDiv')).toHaveClass(/triage-label-red/);
+
+      await page.goto(
+        SectionFormPage.editUrl(FORM, { patient: context.patient, encounter: { uuid: encounter.uuid, visitUuid: context.visitUuid } }),
+      );
+      await expect(saveButton(page)).toBeVisible();
+      await expect(page.locator('#postductalDifference')).toHaveValue('8');
+    });
   });
 
   test('saving without a location does not save', async ({ page }) => {

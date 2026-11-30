@@ -13,10 +13,10 @@
   -->
 
 <htmlform id="anc-progress"
-          formUuid="abec7eeb-3db4-450e-a254-3d6c01515976"
-          htmlformUuid="daa7d828-fb0c-4410-ab36-6c6743ec22ba"
+          formUuid="c4bcf320-7651-4064-bb00-d044846f470a"
+          htmlformUuid="bc88893f-0c36-4060-9a77-edbe04786e8b"
           formName="ANC Progress"
-          formEncounterType="ce67f875-726f-4314-abd5-6bcaec10d273" formVersion="1.0">
+          formEncounterType="ce67f875-726f-4314-abd5-6bcaec10d273" formVersion="2.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction"/>
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
@@ -601,7 +601,7 @@
                 <label>
                     <uimessage code="pih.app.notes.summary" />
                 </label>
-                <obs conceptId="CIEL:161011" style="textarea" />
+                <obs conceptId="PIH:DISPOSITION COMMENTS" style="textarea" />
             </p>
         </div>
     </section>

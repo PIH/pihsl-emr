@@ -8,7 +8,7 @@ import { SectionFormPage, expectViewShowsSavedObs } from '../../pages';
 //
 // Conditions in the form, from documentation inventory (section-delivery.inv.md):
 //   ifMode VIEW include=false  :73, :97, :560  scripts and #buttons in ENTER/EDIT only
-//   when presentation = Other  :331  show #other-presentation (per infant, repeat at :220)
+//   when presentation = Other  :331  show #other-presentation-{0} (per infant, repeat at :220)
 //   when HCW cadre = Other     :510  show #other-role
 //   js :78,89                  GA/EDD block hidden unless the patient has an LMP obs
 //   js :106-131                #fetus-2 / #fetus-3 hidden, Show more / Show less buttons
@@ -28,9 +28,9 @@ import { SectionFormPage, expectViewShowsSavedObs } from '../../pages';
 //   :106-131 show/hide: #fetus-2/#fetus-3 hidden on load when either lacks a value; Show more / Show less buttons.
 //
 // Findings:
-//   V1 Medium :327,335 (thenDisplay :331)  id="presentation" / id="other-presentation" inside the 3-infant repeat
-//                      are not templated, so each exists three times and "Other" for one infant shows all three
-//                      "specify" boxes. Fix: presentation-{0} / other-presentation-{0}. TESTED below (test.fixme).
+//   V1 Medium Fixed (SL-1469) :327,335 (thenDisplay :331)  id="presentation" / id="other-presentation" inside the
+//                      3-infant repeat were not templated, so "Other" for one infant showed all three "specify" boxes.
+//                      They are now presentation-{0} / other-presentation-{0}. TESTED below.
 //   V2 Medium :103,111-119  hasValue looks for a `.fetus-name input` that does not exist, and the second `if` also
 //                      hides infant 2 when only infant 3 is empty: saved data for infants 2/3 is hidden on reopen
 //                      until Show more is clicked. TESTED below (test.fixme).
@@ -82,15 +82,18 @@ test.describe('section-delivery', () => {
     await expect(other).toBeVisible();
   });
 
-  // V1 (Medium): id="presentation" / id="other-presentation" are not templated inside the 3-infant repeat,
-  // so each exists three times and choosing "Other" for one infant shows the free-text box of all three.
-  // Intended behaviour: only that infant's box shows. Remove test.fixme() when the ids are templated.
-  test('choosing "Other" presentation for infant 1 shows only infant 1\'s "specify" box (V1)', async ({ page }) => {
-    test.fixme();
+  // V1 (Medium, fixed in SL-1469): the presentation ids were not templated inside the 3-infant repeat, so choosing
+  // "Other" for one infant showed the "specify" box of all three. Each infant now has its own ids.
+  test('choosing "Other" presentation for one infant shows only that infant\'s "specify" box (V1)', async ({ page }) => {
     await page.locator('#show-more-fetus-button').click();
-    await page.locator('#fetus-1').getByLabel('Other', { exact: true }).first().check();
-    await expect(page.locator('#fetus-1 #other-presentation')).toBeVisible();
-    await expect(page.locator('#fetus-2 #other-presentation')).toBeHidden();
+    await page.locator('#presentation-1').getByLabel('Other', { exact: true }).check();
+    await expect(page.locator('#other-presentation-1')).toBeVisible();
+    await expect(page.locator('#other-presentation-2')).toBeHidden();
+    await expect(page.locator('#other-presentation-3')).toBeHidden();
+
+    await page.locator('#presentation-2').getByLabel('Other', { exact: true }).check();
+    await expect(page.locator('#other-presentation-2')).toBeVisible();
+    await expect(page.locator('#other-presentation-3')).toBeHidden();
   });
 
   // V2 (Medium): the "has a value" check looks for a `.fetus-name input` that does not exist and the second
@@ -142,14 +145,14 @@ test.describe('section-delivery', () => {
     await infant1.locator('.apgar input').nth(0).fill('7');
     await infant1.locator('.apgar input').nth(1).fill('8');
     await infant1.locator('.apgar input').nth(2).fill('9');
-    await infant1.locator('#presentation input[type=radio]').nth(0).check();
+    await infant1.locator('#presentation-1 input[type=radio]').nth(0).check();
     // infant 2: stillbirth, presentation "Other" with its specify text
     await page.locator('#show-more-fetus-button').click();
     const infant2 = page.locator('#fetus-2');
     await infant2.getByLabel('FSB').check();
     await infant2.locator('input[type=text]').nth(1).fill('2.9');
-    await infant2.locator('#presentation').getByLabel('Other', { exact: true }).check();
-    await infant2.locator('#other-presentation input').fill('Oblique lie');
+    await infant2.locator('#presentation-2').getByLabel('Other', { exact: true }).check();
+    await infant2.locator('#other-presentation-2 input').fill('Oblique lie');
     await page.getByLabel('2nd degree').check();
     await page.getByRole('checkbox', { name: 'Eclampsia', exact: true }).check();
     await page.getByRole('checkbox', { name: 'Prolonged labour', exact: true }).check();

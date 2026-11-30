@@ -1,0 +1,618 @@
+<!--
+  ~ The contents of this file are subject to the OpenMRS Public License
+  ~ Version 1.0 (the "License"); you may not use this file except in
+  ~ compliance with the License. You may obtain a copy of the License at
+  ~ http//license.openmrs.org
+  ~
+  ~ Software distributed under the License is distributed on an "AS IS"
+  ~ basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+  ~ License for the specific language governing rights and limitations
+  ~ under the License.
+  ~
+  ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
+  -->
+
+<htmlform id="anc-progress"
+          formUuid="abec7eeb-3db4-450e-a254-3d6c01515976"
+          htmlformUuid="daa7d828-fb0c-4410-ab36-6c6743ec22ba"
+          formName="ANC Progress"
+          formEncounterType="ce67f875-726f-4314-abd5-6bcaec10d273" formVersion="1.0">
+
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction"/>
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.PregnancyProgramEnrollmentAction"/>
+
+    <translations defaultLocale="en">
+        <code name="o2Sat">
+            <variant locale="en" value="O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+            <variant locale="es" value="SatO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+    </translations>
+
+    <style type="text/css">
+
+        form fieldset {
+            min-width: 90%
+        }
+
+        form input[type="radio"], .form input[type="radio"] {
+            float: none;
+            display: inline-block;
+        }
+    </style>
+
+    <ifMode mode="VIEW" include="false">
+
+        <script type="text/javascript">
+            jq(document).ready(function() {
+
+                jq('.normalObs').change(function(event) {
+                    // get the Obs checkbox value
+                    var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+                    if (firstCheckbox == true) {
+                        var parentDiv = jq(this).closest('.exam');
+                        if (parentDiv != null) {
+                            jq(parentDiv).find('.abnormalObs').each(function(index, element) {
+                                jq(this).children(":checkbox:first").prop('checked', false);
+                            });
+                        }
+                    }
+                });
+
+                jq('.abnormalObs').change(function(event) {
+                    var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+                    if (firstCheckbox == true) {
+                        var parentDiv = jq(this).closest('.exam');
+                        if (parentDiv != null) {
+                            jq(parentDiv).find('.normalObs').each(function(index, element) {
+                                jq(this).children(":checkbox:first").prop('checked', false);
+                            });
+                        }
+                    }
+                });
+
+                // Set up EDD and Gestational Age
+                jq("#calculated-edd-and-gestational").hide();
+                const lastLMP = '<lookup complexExpression="$fn.formatDate($fn.latestObs('CIEL:1427').getValueDatetime(), 'yyyy-MM-dd')"/>';
+                const currentEncounterDate = '<lookup expression="encounter.getEncounterDatetime().getTime()"/>';
+                const msgWeeks = '<uimessage code="pihcore.weeks"/>';
+                if (typeof lastLMP !== "undefined" &amp;&amp; lastLMP !== null &amp;&amp; (lastLMP.length > 0)) {
+                    const lastPeriodDate = new Date(lastLMP);
+                    const gestAgeText = calculateGestationalDays(lastPeriodDate, currentEncounterDate, msgWeeks);
+                    jq("#calculated-gestational-age-value").text(gestAgeText);
+                    const edd = calculateExpectedDeliveryDate(lastPeriodDate);
+                    const locale = window.sessionContext.locale || navigator.language;
+                    jq("#calculated-edd").text((Intl.DateTimeFormat(locale, { dateStyle: "medium" })).format(edd));
+                    jq("#calculated-edd-and-gestational").show();
+                }
+
+                // handlers for next and submit buttons, see nextAndSubmitButtons.js
+                setUpNextAndSubmitButtons();
+            });
+        </script>
+    </ifMode>
+
+    <ifMode mode="VIEW" include="false">
+        <script type="text/javascript">
+
+            jq(function() {
+
+                var hasValue = function(element) {
+                    return jq(element).find('.fetusDeliveryTime input').val();
+                };
+
+                var hideOtherFetus = function() {
+                    jq('#fetus-2').hide();
+                    jq('#fetus-3').hide();
+                };
+
+                if ( !hasValue('#fetus-2') &amp;&amp; !hasValue('#fetus-3') ) {
+                    hideOtherFetus();
+                    jq('#show-more-fetus-button').show();
+                }
+
+                if (jq('#twins input[type="checkbox"]').is(':checked')) {
+                    jq('.fetus').show();
+                    jq('#show-more-fetus-button').hide();
+                    jq('#show-less-fetus-button').show();
+                }
+
+                jq('#twins input[type="checkbox"]').on('change', function() {
+                    if (jq(this).is(':checked')) {
+                        jq('.fetus').show();
+                        jq('#show-more-fetus-button').hide();
+                        jq('#show-less-fetus-button').show();
+                    } else {
+                        hideOtherFetus();
+                        jq('#show-less-fetus-button').hide();
+                        jq('#show-more-fetus-button').show();
+                    }
+
+                });
+
+                jq('#show-more-fetus-button').click(function() {
+                    jq('.fetus').show();
+                    jq('#show-more-fetus-button').hide();
+                    jq('#show-less-fetus-button').show();
+                });
+
+                jq('#show-less-fetus-button').click(function() {
+                    hideOtherFetus();
+                    jq('#show-less-fetus-button').hide();
+                    jq('#show-more-fetus-button').show();
+                });
+
+            })
+
+        </script>
+    </ifMode>
+
+    <div class="print-form-datestamps" style="display:none">
+        <p><uimessage code="pihcore.form.created_on"/>:
+            <lookup complexExpression="$form.dateCreated"/>
+        </p>
+        <p><uimessage code="pihcore.form.last_updated_on"/>:
+            <lookup complexExpression="$form.dateChanged"/>
+        </p>
+        <p><uimessage code="pihcore.form.printed_on"/>:
+            <lookup complexExpression="$formGeneratedDatetime"/>
+        </p>
+    </div>
+
+    <ifMode mode="VIEW" include="false">
+        <h2>
+            <label>
+                <uimessage code="pih.task.ancProgress"/>
+            </label>
+        </h2>
+    </ifMode>
+
+    <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+        <span subform-parameter="encounter-location-widget">
+            <encounterLocation default="SessionAttribute:emrContext.sessionLocationId" tags="Antenatal Progress Location"/>
+        </span>
+        <span subform-parameter="encounter-provider-widget">
+            <encounterProviderAndRole default="currentUser"
+                                      encounterRole="4f10ad1a-ec49-48df-98c7-1391c6ac7f05"
+                                      providerRoles="${providerGroup.group1}"
+                                      required="true"/>
+        </span>
+    </subform>
+
+    <section id="intake" sectionTag="fieldset" headerTag="legend" headerStyle="title" headerCode="Intake">
+        <div class="section-container">
+            <p class="date-one-line">
+                <label>
+                    <uimessage code="Admission date/time"/>
+                </label>
+                <obs conceptId="CIEL:1640" allowFutureDates="false" allowFutureTimes="true"/>
+            </p>
+
+            <!-- Pregnancy group -->
+            <subform path="configuration/pih/subforms/pregnancy-group-widget.xml"/>
+
+            <div class="two-columns">
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="pihcore.mch.grava"/>
+                        </label>
+                        <obs conceptId="CIEL:5624" />
+                    </p>
+
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="pihcore.mch.para"/>
+                        </label>
+                        <obs conceptId="CIEL:1053"/>
+                    </p>
+                </div>
+                <div>
+                    <div id="calculated-edd-and-gestational" class="hidden">
+                        <p>
+                            <span id="calculated-edd-wrapper">
+                                <span id="calculated-edd-label">
+                                    <uimessage code="pihcore.calculatedEstimatedDeliveryDate"/>:&#160;
+                                </span>
+                                <span id='calculated-edd' class="value">
+                                    <lookup expression="fn.latestObs('CIEL:1427').valueDatetime"/>
+                                </span>
+                                <span class="small hidden">
+                                    <obs id="lastPeriodDate" conceptId="CIEL:1427" allowFutureDates="false"/>
+                                </span>
+                            </span>
+                        </p>
+                        <p>
+                            <span id="calculated-gestational-age-wrapper">
+                                <span id="calculated-gestational-age-label">
+                                    <uimessage code="pihcore.calculatedGestationalAge"/>:&#160;
+                                </span>
+                                <span id='calculated-gestational-age-value' class="value"></span>
+                            </span>
+                        </p>
+                    </div>
+
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Gestational age (GA)"/>
+                        </label>
+                        <obs conceptId="CIEL:165425"/>
+                        <label>
+                            <i>
+                                <uimessage code="Decimal represents number of days.  For example, 37.4 = 37 weeks + 4 days."/>
+                            </i>
+                        </label>
+                    </p>
+
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Gestational age based on:" />
+                        </label>
+                        <br/>
+                        <obs conceptId="CIEL:160697" style="radio"
+                             answerConceptIds="CIEL:159618,CIEL:1427"
+                             answerCodes="Ultrasound,Last menstrual date"
+                             answerSeparator="&lt;br /&gt;" />
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vitals" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="pihcore.vitalSigns">
+        <div class="section-container">
+            <subform path="configuration/pih/subforms/vital-signs-basic-widget.xml"/>
+        </div>
+    </section>
+
+    <subform path="configuration/pih/subforms/lab-results-section.xml"/>
+
+     <section id="pregnancy-complications" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Pregnancy complications">
+        <div class="section-container">
+            <repeat>
+                <template>
+                    <obs conceptId="PIH:20542" style="checkbox"
+                         answerConceptId="{concept}" answerCode="{name}" />
+                </template>
+                <render concept="CIEL:228"    name="Haemorrhage"/>
+                <render concept="CIEL:117399" name="Hypertensive disorder"/>
+                <render concept="CIEL:145047" name="Infection"/>
+                <render concept="CIEL:116128" name="Malaria"/>
+                <render concept="CIEL:115491" name="Multiple gestation" />
+                <render concept="CIEL:111633" name="UTI"/>
+                <render concept="CIEL:117703" name="Sickle-cell anaemia"/>
+                <render concept="CIEL:113599" name="Post-date pregnancy"/>
+                <render concept="CIEL:112416" name="Threatened abortion"/>
+                <render concept="CIEL:118256" name="Foetal distress"/>
+
+                <render concept="CIEL:5622" name="other"/>
+            </repeat>
+
+            <label>
+                <uimessage code="zl.ifOtherSpecify" />
+            </label>
+            <obs conceptId="PIH:14679" />
+        </div>
+    </section>
+
+    <section id="gen-exam" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="General exam">
+        <div class="section-container two-columns exam">
+            <div>
+                <repeat>
+                    <template>
+                        <obs class="{normAb}" style="checkbox"
+                             conceptId="PIH:GENERAL EXAM FINDINGS"
+                             answerConceptId="{answer}"
+                             answerCode="{comment}"/>
+                    </template>
+                    <render normAb="normalObs"   answer="CIEL:1115"   comment="normal" />
+                    <render normAb="abnormalObs" answer="CIEL:460"    comment="Oedema" />
+                    <render normAb="abnormalObs" answer="CIEL:136443" comment="Jaundice"/>
+                    <render normAb="abnormalObs" answer="CIEL:5245"   comment="Pale"/>
+                </repeat>
+
+                <p>
+                    <obs class="abnormalObs" conceptId="PIH:GENERAL EXAM FINDINGS"
+                         answerConceptId="PIH:OTHER NON-CODED" style="checkbox" showCommentField="true"
+                         commentFieldLabel="" />
+                </p>
+            </div>
+
+            <div>
+                <p class="comment-label">
+                    <uimessage code="pihcore.exam.comment"/>
+                </p>
+
+                <p class="comment-field">
+                    <p>
+                        <obs conceptId="CIEL:163042" rows="5" cols="45" id="general-exam-comments"/>
+                    </p>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ob-exam" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="pihcore.exam.obstetrical_exam.title">
+
+        <div class="section-container">
+            <div class="four-columns">
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Previous abdominal scar" />
+                        </label>
+                        <br/>
+                        <obs id="ab-scar" conceptId="CIEL:166893" style="radio"
+                             answerConceptIds="CIEL:1065,CIEL:1066"
+                             answerCodes="yes,no">
+                            <controls>
+                                <when value="CIEL:1065" thenDisplay="#ab-scar-details"/>
+                            </controls>
+                        </obs>
+                    </p>
+                </div>
+                <div>
+                    <label>
+                        <uimessage code="pihcore.sympFundalHt"/>
+                    </label>
+                    <p class="narrow">
+                        <obs conceptId="CIEL:1439" showUnits="true"/>
+                    </p>
+                </div>
+                <div>
+                    <p>
+                        <obsgroup groupingConceptId="PIH:Visit Diagnoses" showIfEmpty="false">
+                            <obs id="twins" conceptId="PIH:DIAGNOSIS" style="checkbox"
+                                 answerConceptId="CIEL:115491" answerCode="twins or triplets"/>
+                        </obsgroup>
+                    </p>
+                </div>
+                <div>
+                    <label>
+                        <uimessage code="Number of foetuses"/>
+                    </label>
+                    <p class="narrow">
+                        <obs conceptId="PIH:21404" />
+                    </p>
+                </div>
+            </div>
+
+            <div id="ab-scar-details" class="two-columns">
+                <div>
+                    <label>
+                        <uimessage code="# of previous c-sections"/>
+                    </label>
+                    <obs conceptId="CIEL:160081"/>
+                    <br/>
+                </div>
+
+                <div>
+                    <label>
+                        <uimessage code="Description of scar"/>
+                    </label>
+                    <obs conceptId="CIEL:168244"/>
+                </div>
+            </div>
+
+            <style>
+                h6 {text-align: center;}
+            </style>
+
+            <!-- SL-1489: each foetus group saves a hidden "Fetus number" (1st, 2nd, ...), so on VIEW/EDIT
+                 HTML Form Entry puts every saved group back under its own foetus instead of filling the
+                 slots in order (identical slots tie, so a lone foetus 2 would show under foetus 1) -->
+            <repeat with="['1','PIH:7428'],['2','PIH:7429'],['3','PIH:7430']">
+                <span id="fetus-{0}" class="fetus">
+                    <obsgroup groupingConceptId="CIEL:165381" showIfEmpty="false"
+                              hiddenConceptId="PIH:21882" hiddenAnswerConceptId="{1}">
+                        <h6>~~~~~~~~~~~~~ Foetus {0} ~~~~~~~~~~~~~</h6>
+
+                        <div class="two-columns">
+                            <div>
+                                <label>
+                                    <uimessage code="pihcore.fetalHeartRate"/> (FHR)
+                                </label>
+                                <p class="narrow">
+                                    <obs id="fetus-hr-{0}" conceptId="CIEL:1440"
+                                         showUnits="true"/>
+                                </p>
+
+                                <p class="side-by-side">
+                                    <label>
+                                        <uimessage code="pihcore.fetalHeartRate"/> (FHR)
+                                        method
+                                    </label>
+                                    <br/>
+                                    <obs conceptId="CIEL:168715" id="fetal_hr_method-{0}" style="radio"
+                                         answerConceptIds="CIEL:168716,CIEL:168717,CIEL:168718,CIEL:168719,CIEL:168720,CIEL:5622"
+                                         answerCodes="Pinard,Doppler,Moyo,Janitri,CTG,other"/>
+                                </p>
+
+                                <p class="side-by-side">
+                                    <label>
+                                        <uimessage code="pihcore.fetalPresentation"/>
+                                    </label>
+                                    <br/>
+                                    <obs id="fetus-presentation-{0}"
+                                         conceptId="CIEL:160090" style="radio"
+                                         answerSeparator="&lt;br /&gt;">
+                                        <controls>
+                                            <when value="CIEL:5622" thenDisplay="#other-presentation-{0}"/>
+                                        </controls>
+                                    </obs>
+                                </p>
+                                <div id="other-presentation-{0}">
+                                    <label>
+                                        <uimessage code="zl.ifOtherSpecify"/>
+                                    </label>
+                                    <obs conceptId="PIH:14414"/>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="side-by-side">
+                                    <label>
+                                        <uimessage code="pihcore.fetalPosition"/>
+                                    </label>
+                                    <br/>
+                                    <obs id="fetus-position-{0}" style="radio"
+                                         conceptId="CIEL:163749" answerConceptIds="CIEL:5141,CIEL:5139"/>
+                                </p>
+
+                                <p class="side-by-side">
+                                    <label>
+                                        <uimessage code="Obstetric ultrasound findings"/>
+                                    </label>
+                                    <br/>
+                                    <obs id="ob-us={0}" conceptId="PIH:21412" style="radio"
+                                         answerConceptIds="CIEL:146922,CIEL:160091,CIEL:112259,CIEL:5622"
+                                         answerSeparator="&lt;br /&gt;" >
+                                        <controls>
+                                            <when value="CIEL:5622" thenDisplay="#other-ob-us-find-{0}"/>
+                                        </controls>
+                                    </obs>
+
+                                    <div id="other-ob-us-find-{0}">
+                                        <label>
+                                            <uimessage code="if other obstetrical u/s finding, specify"/>
+                                        </label>
+                                        <obs conceptId="PIH:7018" style="text" />
+                                    </div>
+                                </p>
+
+                                <p class="side-by-side">
+                                    <label>
+                                        <uimessage code="Placenta location"/>
+                                    </label>
+                                    <br/>
+                                    <obs id="placenta-location-{0}"
+                                         conceptId="CIEL:165296" style="radio"
+                                         answerConceptIds="CIEL:540,CIEL:541,CIEL:165298,CIEL:165297,CIEL:114127"
+                                         answerCodes="anterior,posterior,fundal,low-lying,placenta previa"/>
+                                </p>
+                            </div>
+                        </div>
+                    </obsgroup>
+                </span>
+            </repeat>
+            <button id="show-more-fetus-button" type="button" style="display:none">
+                <uimessage code="pihcore.showMore"/>
+            </button>
+            <button id="show-less-fetus-button" type="button" style="display:none">
+                <uimessage code="pihcore.showLess"/>
+            </button>
+
+            <hr/>
+            <div class="two-columns">
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Uterine contraction (UC)"/>
+                        </label>
+                        <obs conceptId="CIEL:163750" style="radio"
+                             answerConceptIds="CIEL:163747,CIEL:163748"
+                             answerCodes="absent,present" />
+                    </p>
+
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Induced labor" />
+                        </label>
+                        <obs id="induced" conceptId="CIEL:151750" style="radio"
+                             answerConceptIds="CIEL:1065,CIEL:1066"
+                             answerCodes="yes,no"/>
+                    </p>
+
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="pihcore.uterusPalpation" />
+                        </label>
+                        <obs conceptId="CIEL:167035" style="radio"
+                             answerConceptIds="CIEL:167036,CIEL:167037"
+                             answerCodes="pihcore.tenderUterus,pihcore.nonSensitiveUterus"/>
+                    </p>
+                </div>
+
+                <div>
+                    <p id="afi" class="side-by-side">
+                        <label>
+                            <uimessage code="Amniotic fluid index (AFI)"/>
+                        </label>
+                        <obs conceptId="CIEL:165388" style="radio"
+                             answerConceptIds="CIEL:1115,CIEL:162648,CIEL:164471"
+                             answerCodes="normal,low,high"/>
+                    </p>
+
+                    <p>
+                        <label>
+                            <uimessage code="Vaginal examination (V/E)"/>
+                        </label>
+                        <obs conceptId="CIEL:160969" style="text"/>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="diagnosis" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Diagnosis">
+        <div class="section-container">
+            <div id="data-collection">
+                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
+            </div>
+
+            <div id="encounter-diagnoses-target">
+            </div>
+
+            <p>
+                <label>
+                    <uimessage code="pih.app.notes.summary"/>
+                </label>
+                <obs conceptId="CIEL:161011" style="textarea"/>
+            </p>
+        </div>
+    </section>
+
+    <section id="outcome" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Outcome">
+        <div class="section-container">
+            <p class="side-by-side">
+                <label>
+                    <uimessage code="Overall condition"/>
+                </label>
+                <obs id="outcome-condition" conceptId="CIEL:160116" style="radio"
+                     answerConceptIds="CIEL:160113,CIEL:160115,CIEL:159407"
+                     answerCodes="satisfactory,deteriorated,unsatisfactory"/>
+
+                <div id="disposition">
+                    <encounterDisposition id="encounter-disposition" />
+                    <subform path="configuration/pih/subforms/cause-of-death-tree-widget.xml"/>
+                </div>
+            </p>
+
+            <p>
+                <label>
+                    <uimessage code="pih.app.notes.summary" />
+                </label>
+                <obs conceptId="CIEL:161011" style="textarea" />
+            </p>
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <submit submitClass="confirm right" submitCode="mirebalais.save"/>
+            <button type="button" class="cancel">
+                <uimessage code="emr.cancel"/>
+            </button>
+        </div>
+    </ifMode>
+
+</htmlform>
