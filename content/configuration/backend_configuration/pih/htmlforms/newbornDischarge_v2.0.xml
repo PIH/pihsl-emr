@@ -1,0 +1,667 @@
+<!--
+  ~ The contents of this file are subject to the OpenMRS Public License
+  ~ Version 1.0 (the "License"); you may not use this file except in
+  ~ compliance with the License. You may obtain a copy of the License at
+  ~ http//license.openmrs.org
+  ~
+  ~ Software distributed under the License is distributed on an "AS IS"
+  ~ basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+  ~ License for the specific language governing rights and limitations
+  ~ under the License.
+  ~
+  ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
+  -->
+
+<htmlform id="newborn-discharge"
+          formUuid="edb9d20b-6537-4593-9002-152bd3b61605"
+          htmlformUuid="8bd59bf2-ce32-40f5-900f-8090b835f9fb"
+          formName="Newborn Discharge"
+          formEncounterType="153d3182-c76f-4047-b7f2-d83cf967b206" formVersion="2.0">
+
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
+
+    <translations defaultLocale="en">
+        <code name="o2Sat">
+            <variant locale="en" value="O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+        <code name="preO2Sat">
+            <variant locale="en" value="Preductal O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="Preductal SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+        <code name="postO2Sat">
+            <variant locale="en" value="Postductal O&lt;sub&gt;2&lt;/sub&gt; Sat"/>
+            <variant locale="fr" value="Postductal SpO&lt;sub&gt;2&lt;/sub&gt;"/>
+        </code>
+
+    </translations>
+
+
+    <script type="text/javascript">
+
+        function calculatePostDuctDiff() {
+            const preductalVal = jq('#preDuctalO2 input[type="text"]').val();
+            const postductalVal = jq('#postDuctalO2 input[type="text"]').val();
+            if ( preductalVal &amp;&amp; postductalVal &amp;&amp; (preductalVal != null) &amp;&amp; !(Number.isNaN(preductalVal)) &amp;&amp; (postductalVal != null) &amp;&amp; !(Number.isNaN(postductalVal))) {
+                let preductNumeric = Number(preductalVal);
+                let postductalNumeric = Number(postductalVal);
+                let postDuctDiff = preductNumeric - postductalNumeric;
+                jq('#postductalDifference').val(postDuctDiff);
+                if ( postDuctDiff &gt; 5) {
+                    jq('#postductalDifference').addClass('triage-label-red');
+                } else {
+                    jq('#postductalDifference').removeClass('triage-label-red');
+                }
+            }
+        }
+
+        function viewPostDuctDiff() {
+            const preductalVal = jq('#preDuctalO2 .value').text();
+            const postductalVal = jq('#postDuctalO2 .value').text();
+            if ( preductalVal &amp;&amp; postductalVal &amp;&amp; (preductalVal != null) &amp;&amp; !(Number.isNaN(preductalVal)) &amp;&amp; (postductalVal != null) &amp;&amp; !(Number.isNaN(postductalVal))) {
+                let preductNumeric = Number(preductalVal);
+                let postductalNumeric = Number(postductalVal);
+                let postDuctDiff = preductNumeric - postductalNumeric;
+                jq('#postductalDifference').text(postDuctDiff);
+                if ( postDuctDiff &gt; 5) {
+                    jq('#postductalDiffDiv').addClass('triage-label-red');
+                } else {
+                    jq('#postductalDiffDiv').removeClass('triage-label-red');
+                }
+            }
+        }
+
+        jq(document).ready(function() {
+
+        jq('.normalObs').change(function(event) {
+            // get the Obs checkbox value
+            var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+            if (firstCheckbox == true) {
+                var parentDiv = jq(this).closest('.exam');
+                if (parentDiv != null) {
+                    jq(parentDiv).find('.abnormalObs').each(function(index, element) {
+                        jq(this).children(":checkbox:first").prop('checked', false);
+                    });
+                }
+            }
+        });
+
+        jq('.abnormalObs').change(function(event) {
+            var firstCheckbox = jq(this).children(":checkbox:first").prop('checked');
+            if (firstCheckbox == true) {
+                var parentDiv = jq(this).closest('.exam');
+                if (parentDiv != null) {
+                    jq(parentDiv).find('.normalObs').each(function(index, element) {
+                        jq(this).children(":checkbox:first").prop('checked', false);
+                    });
+                }
+            }
+        });
+
+        jq('.o2SatValue input[type="text"]').on('change', function() {
+            calculatePostDuctDiff();
+        });
+
+        calculatePostDuctDiff();
+        viewPostDuctDiff();
+
+        // handlers for next and submit buttons, see nextAndSubmitButtons.js
+        setUpNextAndSubmitButtons();
+
+        });
+    </script>
+
+
+    <div class="print-form-datestamps" style="display:none">
+        <p><uimessage code="pihcore.form.created_on"/>:
+            <lookup complexExpression="$form.dateCreated"/>
+        </p>
+        <p><uimessage code="pihcore.form.last_updated_on"/>:
+            <lookup complexExpression="$form.dateChanged"/>
+        </p>
+        <p><uimessage code="pihcore.form.printed_on"/>:
+            <lookup complexExpression="$formGeneratedDatetime"/>
+        </p>
+    </div>
+
+    <ifMode mode="VIEW" include="false">
+        <h2>
+            <label>
+                <uimessage code="pih.task.newbornDischarge"/>
+            </label>
+        </h2>
+    </ifMode>
+
+    <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+        <span subform-parameter="encounter-location-widget">
+            <encounterLocation default="SessionAttribute:emrContext.sessionLocationId" tags="Newborn Discharge Location"/>
+        </span>
+        <span subform-parameter="encounter-provider-widget">
+            <encounterProviderAndRole default="currentUser"
+                                      encounterRole="4f10ad1a-ec49-48df-98c7-1391c6ac7f05"
+                                      providerRoles="${providerGroup.group1}"
+                                      required="true"/>
+        </span>
+    </subform>
+
+    <enrollInProgram programId="Infant" locationTag="Program Location " />
+
+    <ifMode mode="VIEW" include="false">
+        <section id="Overview" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+                 headerCode="Overview">
+            <div class="section-container">
+                <p id="when" class="date-one-line">
+                    <lookup complexExpression="#set( $deliveryDate = $fn.latestObsBeforeCurrentEncounter('CIEL:5599', true) )"/>
+                    <includeIf velocityTest="($deliveryDate) ">
+                        <label>
+                            <uimessage code="Date &amp; time of delivery"/>
+                        </label>
+                        <lookup complexExpression="$deliveryDate.valueDatetime"  format="dd MMM yyyy h:mm aa"/>
+                    </includeIf>
+                </p>
+
+                <lookup complexExpression="#set( $deliveryType = $fn.latestObsBeforeCurrentEncounter('PIH:11663', true) )"/>
+                <includeIf velocityTest="($deliveryType) ">
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Type of delivery"/>:
+                        </label>
+                        <lookup complexExpression="$deliveryType.valueCoded.name"/>
+                    </p>
+                </includeIf>
+            </div>
+        </section>
+    </ifMode>
+
+    <section id="vitals" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="pihcore.vitalSigns">
+        <div class="section-container">
+            <subform path="configuration/pih/subforms/vital-signs-infant-widget.xml"/>
+        </div>
+    </section>
+
+    <section id="newbornCondition" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="pihcore.newborn.condition">
+        <div class="section-container five-columns">
+            <div>
+                <p class="side-by-side">
+                    <label>
+                        <uimessage code="Weight"/>
+                    </label>
+                    <ifMode mode="VIEW" include="false">
+                        <span id="lastWeightKg" class="prior-obs-value"> </span>
+                        <br/>
+                    </ifMode>
+                    <obs conceptId="CIEL:5089" id="weight_kg" showUnits="emr.units.kilograms"
+                         unitsCssClass="append-to-value"/>
+                </p>
+
+                <p id="birthWeightBox" class="side-by-side hidden" >
+                    <span class="prior-obs-value">
+                        <label>
+                            <uimessage code="Birth Weight:"/>
+                        </label>
+                        <span id="birthWeightInfo"></span>
+                    </span>
+                </p>
+            </div>
+            <div>
+                <label>
+                    <uimessage code="mirebalais.vitals.muac.navigation.title"/>
+                </label>
+                <obs conceptId="CIEL:1343" id="muac_c"
+                     showUnits="true" unitsCssClass="append-to-value"/>
+            </div>
+            <div>
+                <label>
+                    <uimessage code="preO2Sat"/>
+                </label>
+                <obs conceptId="CIEL:170398" id="preDuctalO2" class="o2SatValue"
+                     showUnits="emr.units.percent" unitsCssClass="append-to-value"/>
+            </div>
+            <div>
+                <label>
+                    <uimessage code="postO2Sat"/>
+                </label>
+                <obs conceptId="CIEL:170399" id="postDuctalO2" class="o2SatValue"
+                     showUnits="emr.units.percent" unitsCssClass="append-to-value"/>
+            </div>
+            <div id="postductalDiffDiv">
+                <label>
+                    <uimessage code="pihcore.postductalDifference"/>
+                </label>
+                <span class="obs-field">
+                    <ifMode mode="VIEW" include="false">
+                        <input id="postductalDifference" type="text" size="5" disabled="disabled"></input>
+                    </ifMode>
+                    <ifMode mode="VIEW" include="true">
+                        <span id="postductalDifference" class="value"></span>
+                    </ifMode>
+                    <span class="append-to-value">%</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section id="treatment" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Treatment">
+        <div class="section-container">
+
+            <div class="four-columns">
+                <div>
+                    <ifMode mode="VIEW" include="false">
+                        <lookup complexExpression="#set( $priorEyeDrops = $fn.latestObsInVisitPriorToEncounter('CIEL:1651', 'CIEL:168724') )"/>
+                        <includeIf velocityTest="( $priorEyeDrops )">
+                            <span class="prior-obs-value">[ x ] <lookup complexExpression="$priorEyeDrops.obsDatetime"/></span>
+                            <br/>
+                        </includeIf>
+                    </ifMode>
+                    <obs conceptId="CIEL:1651" style="checkbox"
+                         answerConceptId="CIEL:168724" answerCode="Prophylactic eye ointment" />
+                </div>
+
+                <div>
+                    <ifMode mode="VIEW" include="false">
+                        <lookup complexExpression="#set( $priorCordCare = $fn.latestObsInVisitPriorToEncounter('CIEL:1651', 'CIEL:168725') )"/>
+                        <includeIf velocityTest="( $priorCordCare )">
+                            <span class="prior-obs-value">[ x ] <lookup complexExpression="$priorCordCare.obsDatetime"/></span>
+                            <br/>
+                        </includeIf>
+                    </ifMode>
+                    <obs conceptId="CIEL:1651" style="checkbox"
+                         answerConceptId="CIEL:168725" answerCode="Umbilical cord care" />
+                </div>
+
+                <div>
+                    <!-- Vitamin K -->
+                    <ifMode mode="VIEW" include="false">
+                        <lookup complexExpression="#set( $priorSupplement = $fn.latestObsInVisitPriorToEncounter('PIH:SUPPLEMENT RECEIVED', 'CIEL:86352') )"/>
+                        <includeIf velocityTest="( $priorSupplement )">
+                            <span class="prior-obs-value">[ x ] <lookup complexExpression="$priorSupplement.obsDatetime"/></span>
+                            <br/>
+                        </includeIf>
+                    </ifMode>
+                    <obs conceptId="PIH:SUPPLEMENT RECEIVED" style="checkbox"
+                         answerConceptId="CIEL:86352" />
+                </div>
+            </div>
+            <br/>
+
+            <div>
+                <obs conceptId="PIH:SUPPLEMENT RECEIVED" style="checkbox"
+                     answerConceptId="CIEL:105310" answerCode="Vitamin D"/>
+            </div>
+        </div>
+    </section>
+
+    <section id="discharge-dx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Discharge diagnoses">
+        <div class="section-container">
+
+            <div id="data-collection">
+                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
+            </div>
+
+            <div id="encounter-diagnoses-target">
+            </div>
+
+            <p>
+                <label>
+                    <uimessage code="pih.app.notes.summary"/>
+                </label>
+                <obs conceptId="CIEL:161011" style="textarea"/>
+            </p>
+
+        </div>
+    </section>
+
+    <section id="labs" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Lab results">
+        <div class="section-container four-columns">
+            <div>
+                <!-- Hb/Hemoglobin (CIEL:21) Test/Numeric with units -->
+                <label>
+                    <uimessage code="pihcore.lab.Hemoglobin"/>
+                </label>
+                <span class="small">
+                    <obs conceptId="CIEL:21" id="hemoglobin"
+                         showUnits="true" unitCssClass="append-to-value"/>
+                </span>
+
+            </div>
+
+            <div>
+                <!-- Serum glucose (CIEL:887) Test/Numeric with units-->
+                <label>
+                    <uimessage code="Blood glucose (RBG)" />
+                </label>
+                <span class="small">
+                    <obs conceptId="CIEL:887" id="glucose"
+                         showUnits="true" unitCssClass="append-to-value"/>
+                </span>
+            </div>
+
+            <div>
+                <p class="side-by-side">
+                    <!-- MRDT (aka Malaria rapid test) (CIEL:1643) Test/coded -->
+                    <label>
+                        <uimessage code="MRDT"/>
+                    </label>
+                    <br/>
+                    <span class="small">
+                        <obs conceptId="CIEL:1643" style="radio"
+                             answerConceptIds="CIEL:703,CIEL:664,CIEL:1138"
+                             answerSeparator="&lt;br&gt;"/>
+                    </span>
+                </p>
+            </div>
+
+            <div>
+                <!-- Transcutaneous bilirubin-->
+                <label>
+                    <uimessage code="pihcore.lab.tcB" />
+                </label>
+                <span class="small">
+                    <obs conceptId="PIH:21391" id="tcb"
+                         showUnits="true" />
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section id="exam" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Physical exam">
+        <div class="section-container">
+            <p>
+                <h4>
+                    <uimessage code="Umbilical cord stump"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:162121"
+                                     answerConceptId="{answer}" answerCode="{comment}"/>
+                            </template>
+                            <render normAb="normalObs" answer="CIEL:162122" comment="Clean" />
+                            <render normAb="normalObs" answer="CIEL:162120" comment="Dry" />
+                            <render normAb="abnormalObs" answer="CIEL:162124" comment="Moist" />
+                            <render normAb="abnormalObs" answer="PIH:1670" comment="Sticky"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about umbilical cord</label>
+                        <obs conceptId="CIEL:168722" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Eyes"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:163309"
+                                     answerConceptId="{answer}" answerCode="{comment}" />
+                            </template>
+                            <render normAb="normalObs"   answer="PIH:3236"    comment="Clear" />
+                            <render normAb="abnormalObs" answer="CIEL:127777" comment="Red eyes" />
+                            <render normAb="abnormalObs" answer="CIEL:160910" comment="Yellow eyes" />
+                            <render normAb="abnormalObs" answer="CIEL:168745" comment="Sticky eyes"/>
+                            <render normAb="abnormalObs" answer="CIEL:168747" comment="Sticky right eye"/>
+                            <render normAb="abnormalObs" answer="CIEL:168746" comment="Sticky left eye"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about eyes</label>
+                        <obs conceptId="CIEL:168722" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Skin color"/>
+                </h4>
+                <div class="two-columns exam">
+                    <div>
+                        <repeat>
+                            <template>
+                                <obs class="{normAb}" style="checkbox"
+                                     conceptId="CIEL:1120"
+                                     answerConceptId="{answer}" answerCode="{comment}"/>
+                            </template>
+                            <render normAb="normalObs" answer="CIEL:1115" comment="Normal (pink)" />
+                            <render normAb="abnormalObs" answer="CIEL:143050" comment="Cyonosis (blue)" />
+                            <render normAb="abnormalObs" answer="CIEL:115368" comment="Jaundice"/>
+                        </repeat>
+                    </div>
+                    <div>
+                        <label>Comments about skin</label>
+                        <obs conceptId="CIEL:160981" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p>
+                <h4>
+                    <uimessage code="Urination"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:166358" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:148566"
+                                 answerSeparator="&lt;br /&gt;"
+                                 answerCodes="Normal (passed urine),Anuria (No urination)"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>
+                            <uimessage code="Date &amp; time of 1st urination"/>
+                        </label>
+                        <p id="pee-time" class="date-one-line">
+                            <obs conceptId="PIH:20266"
+                                 showTime="true" allowFutureTimes="true" allowFutureDates="false"/>
+                        </p>
+
+                        <label>Comments about urination</label>
+                        <obs conceptId="CIEL:166363" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="Stool"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <!-- ToDo:  Add meconium labels? -->
+                            <obs conceptId="CIEL:163640" style="radio"
+                                 answerConceptIds="CIEL:168748,CIEL:168749,CIEL:160910,CIEL:1107"
+                                 answerSeparator="&lt;br /&gt;" />
+                            <!-- answerCodes="Meconium,Brown/Green,Yellow,None"/ -->
+                        </p>
+                    </div>
+                    <div>
+                        <label>
+                            <uimessage code="Date &amp; time of 1st stool"/>
+                        </label>
+                        <p id="poo-time" class="date-one-line">
+                            <obs conceptId="PIH:20267"
+                                 showTime="true" allowFutureTimes="true" allowFutureDates="false" />
+                        </p>
+
+                        <label>Comments about stool</label>
+                        <obs conceptId="CIEL:160965" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="pihcore.exam.neuro_exam"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:1129" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:1116"/>
+                        </p>
+
+                        <p class="side-by-side">
+                            <label>
+                                <uimessage code="Seizures" />
+                            </label>
+                            <obs conceptId="PIH:206" style="radio"
+                                 answerConceptIds="CIEL:1065,CIEL:1066"
+                                 answerCodes="yes,no"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about neurological exam</label>
+                        <obs conceptId="PIH:11570" style="text" />
+                    </div>
+                </div>
+            </p>
+
+            <p class="side-by-side">
+                <h4>
+                    <uimessage code="pihcore.exam.cardiac_exam"/>
+                </h4>
+                <div class="two-columns">
+                    <div>
+                        <p class="side-by-side">
+                            <obs conceptId="CIEL:1124" style="radio"
+                                 answerConceptIds="CIEL:1115,CIEL:562"/>
+                        </p>
+                    </div>
+                    <div>
+                        <label>Comments about cardiac exam</label>
+                        <obs conceptId="CIEL:163046" style="text" />
+                    </div>
+                </div>
+            </p>
+        </div>
+    </section>
+
+    <section id="drug-orders" sectionTag="fieldset" headerTag="legend" headerStyle="title" headerCode="pihcore.visitNote.orders.medications">
+        <div class="section-container">
+            <subform path="configuration/pih/subforms/drug-order-widget-newborn.xml"/>
+        </div>
+        <div class="section-container">
+            <label><b><uimessage code="pihcore.remarks"/></b></label>
+            <p>
+                <obs conceptId="PIH:10637" cols="50" rows="5" />
+            </p>
+        </div>
+    </section>
+
+    <section id="feeding" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Feeding method">
+        <div class="section-container">
+            <p class="side-by-side">
+                <obs conceptId="CIEL:1151" style="radio"
+                     answerConceptIds="CIEL:5632,CIEL:5254"
+                     answerCodes="Breastfed,Formula"/>
+                <br/>
+                <obs conceptId="CIEL:168734" style="radio"
+                     answerConceptIds="CIEL:168743,CIEL:168735,CIEL:168742"
+                     answerCodes="Tube,Cup,Spoon"/>
+            </p>
+        </div>
+    </section>
+
+    <section id="plan" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Plan">
+        <div class="section-container">
+
+            <p class="side-by-side">
+                <label>
+                    <uimessage code="Overall condition"/>
+                </label>
+                <obs id="outcome-condition" conceptId="CIEL:160116" style="radio"
+                     answerConceptIds="CIEL:160113,CIEL:160115"/>
+            </p>
+
+            <div class="two-columns">
+                <div>
+                    <p class="side-by-side">
+                        <div id="disposition">
+                            <encounterDisposition required="true" id="encounter-disposition" />
+                            <subform path="configuration/pih/subforms/cause-of-death-tree-widget.xml"/>
+                        </div>
+                    </p>
+                </div>
+                <div>
+                    <label>
+                        <uimessage code="Social support recommendations" />
+                    </label>
+                    <repeat>
+                        <template>
+                            <obs conceptId="PIH:2157" style="checkbox"
+                                 answerConceptId="{answer}" />
+                        </template>
+                        <render answer="PIH:990"   name="Transport" />
+                        <render answer="CIEL:5254" name="Formula" />
+                    </repeat>
+                    <br/>
+
+                    <label>
+                        <uimessage code="Treatment plan" />
+                    </label>
+                    <obs conceptId="CIEL:163104" style="textarea" />
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="post-actions" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Post discharge">
+        <div class="section-container">
+            <h3>Post discharge</h3>
+
+            <div class="two-columns">
+                <div>
+                    <label>
+                        <uimessage code="Instructions to caregiver" />
+                    </label>
+                    <obs conceptId="CIEL:163106" style="textarea" />
+                </div>
+
+                <div>
+                    <h4>
+                        <uimessage code="Next appointment date"/>
+                    </h4>
+                    <ifMode mode="VIEW" include="true">
+                        <p><string><uimessage code="pihcore.appointment.viewEditMessage" /></string>
+                        <a href="/openmrs/spa/home/appointments"><uimessage code="pihcore.appointment.viewAppointments" /></a></p>
+                    </ifMode>
+                    <scheduleAppointment optional="true" type="scheduled"
+                                    locationTag="Appointment Location"
+                                    appointmentUuidConcept="PIH:Appointment uuid"
+                                    specialities="newborn"
+                                    sortServicesBy="specialityOrder,serviceName"/>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <submit submitClass="confirm right" submitCode="mirebalais.save"/>
+            <button type="button" class="cancel">
+                <uimessage code="emr.cancel"/>
+            </button>
+        </div>
+    </ifMode>
+
+</htmlform>

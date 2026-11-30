@@ -32,9 +32,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   JavaScript and cannot be checked in the loaded HTML.
 //
 // Findings (the duplicate id="glucose" at :491 is see _shared V10):
-//   V1 Low  :547, :574  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two text
-//                       inputs of one concept, saved as two indistinguishable obs (unconfirmed how EDIT re-binds them).
-//                       Fix: a separate concept for one of them.
+//   V1 Low  Fixed (SL-1486) :547, :574  CIEL:168722 was used for both "Comments about umbilical cord" and "Comments about
+//                       eyes". The eye comment now saves PIH:21917 "Eye examination findings (text)" (CIEL:166441).
 //   V2 Low  Fixed (SL-1487) :775, :856  CIEL:161011 ("Summary") was offered twice, in Diagnoses and in Outcome. The Outcome
 //                       summary now saves PIH:DISPOSITION COMMENTS (form version 3.0; older encounters open with _v2.0.xml).
 //   V3 Low  :44-62      the "retrospective data entry" default runs once on load; changing the date in the widget never
@@ -42,9 +41,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   V4 Info :218        location widget uses tags="MCH Triage Location" (as in the triage form) while the form is offered at
 //                       "NICU Location": the options are NICU and Triage | MCOE, no location is preselected for the
 //                       harness session (MCH OPD) and the location is required (tested).
-//   VW1 Medium :547, :574  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
-//                       its concept, so a lone eye comment is shown as the umbilical cord comment. TESTED below (test.fixme).
-//                       Fix: a separate concept for one of them.
+//   VW1 Medium Fixed (SL-1486) :547, :574  (V1 in VIEW) a lone eye comment was shown as the umbilical cord comment, because both
+//                       inputs used CIEL:168722. The eye comment now saves PIH:21917. TESTED below.
 //   VW2 Medium Fixed (SL-1487) :775, :856  (V2 in VIEW) a lone Outcome summary was shown in Diagnoses, and with both filled the two
 //                       texts could be swapped. TESTED below.
 //   VW3 Medium Fixed (SL-1490) :230  the Overview section (Presenting history, Condition at admission, Clinical adverse effect: all inputs)
@@ -219,7 +217,7 @@ test.describe('newbornInitial', () => {
     await page.locator('#muac_c input').fill('9');
     await page.locator('#hemoglobin input').fill('14');
     await page.locator('#labs').getByLabel('Positive').check();
-    // exam (only the cord comment: the cord and eye comments are two inputs of one concept, see V1 and VW1)
+    // exam (only the cord comment; the eye comment is checked in VW1)
     await page.locator('.exam').nth(0).getByLabel('Dry', { exact: true }).check();
     await page.locator('.exam').nth(0).locator('input[type=text]').fill('Cord comment');
     await page.locator('.exam').nth(1).getByLabel('Clear', { exact: true }).check();
@@ -316,11 +314,9 @@ test.describe('newbornInitial', () => {
     await expect(view.root.locator('h2, #lastWeightKg, #buttons, input, select, textarea, button')).toHaveCount(0);
   });
 
-  // VW1 (Medium): the umbilical cord comment (:549) and the eye comment (:576) are two inputs of one concept (CIEL:168722). HFE binds
-  // a saved obs to the first input of its concept, so a lone eye comment is shown as the cord comment. Intended: it is shown with the eyes.
-  // Remove test.fixme() when the concepts differ.
+  // VW1 (Medium, fixed in SL-1486): the eye comment (:574) used the concept of the umbilical cord comment (:547, CIEL:168722), so a lone
+  // eye comment was shown as the cord comment. It now saves PIH:21917.
   test('VW1: an eye comment is shown with the eyes, not with the umbilical cord', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ label: 'NICU' });

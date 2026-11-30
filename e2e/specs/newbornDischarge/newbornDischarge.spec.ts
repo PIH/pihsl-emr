@@ -45,9 +45,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //                    "Don't schedule appointment" is chosen (TESTED).
 //   V4 Info :302     the diagnosis widget is labelled "Add presumed or confirmed diagnosis (required)" but a discharge with
 //                    no diagnosis saves (TESTED in the save test).
-//   VW1 Medium :395, :422  "Comments about umbilical cord" and "Comments about eyes" are two inputs of one concept (CIEL:168722; the same
-//                    as V1 of newbornInitial): a saved obs is bound to the first input of its concept, so a lone eye comment is shown as the
-//                    umbilical cord comment in VIEW. TESTED below (test.fixme). Fix: a separate concept for one of them.
+//   VW1 Medium Fixed (SL-1486) :395, :422  (V1 in VIEW) a lone eye comment was shown as the umbilical cord comment, because both
+//                       inputs used CIEL:168722. The eye comment now saves PIH:21917. TESTED below.
 
 const FORM = 'newbornDischarge.xml';
 
@@ -376,11 +375,9 @@ test.describe('newbornDischarge', () => {
     await expect(view.root.locator('h2, #buttons, input:visible, select:visible, textarea:visible, button:visible')).toHaveCount(0);
   });
 
-  // VW1 (Medium): the umbilical cord comment (:395) and the eye comment (:422) are two inputs of one concept (CIEL:168722). A saved obs is
-  // bound to the first input of its concept, so a lone eye comment is shown as the cord comment. Intended: shown with the eyes.
-  // Remove test.fixme() when the concepts differ.
+  // VW1 (Medium, fixed in SL-1486): the eye comment (:422) used the concept of the umbilical cord comment (:395, CIEL:168722), so a lone
+  // eye comment was shown as the cord comment. It now saves PIH:21917.
   test('VW1: an eye comment is shown with the eyes, not with the umbilical cord', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await pickProviderAndLocation(page);
     await page.locator('.exam').nth(1).locator('input[type=text]').fill('Discharge from the left eye');
