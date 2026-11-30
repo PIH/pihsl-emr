@@ -37,8 +37,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //   search, the retrospective-time script, EDIT mode.
 //
 // Findings (the duplicate ids "glucose" (:426) and "when" (:265) are see _shared V10):
-//   V1 Low  :455, :482  CIEL:168722 is used for both "Comments about umbilical cord" and "Comments about eyes": two inputs of one
-//                       concept, saved as indistinguishable obs (unconfirmed how EDIT re-binds them). Fix: separate concept.
+//   V1 Low  Fixed (SL-1486) :455, :482  CIEL:168722 was used for both "Comments about umbilical cord" and "Comments about
+//                       eyes". The eye comment now saves PIH:21917 "Eye examination findings (text)" (CIEL:166441).
 //   V2 Low  Fixed (SL-1487) :645, :1054  CIEL:161011 ("Summary") was offered twice, in Diagnoses and in Outcome. The Outcome
 //                       summary now saves PIH:DISPOSITION COMMENTS (form version 3.0; older encounters open with _v2.0.xml).
 //   V3 Low  :124        `Number.isNaN(weight)` is on a string, so it is never true and "Not a valid number" can never show
@@ -50,9 +50,8 @@ import { EntryFormPage, ViewFormPage, expectViewShowsSavedObs, selectDefaultProv
 //                       carries two unrelated questions).
 //   V6 Info :888        <when value="CIEL:1065"> although the answers are PIH:YES/PIH:NO: the mechanical lead is a false alarm,
 //                       both codes are the same concept (tested: Yes shows #transfusion-details).
-//   VW1 Medium :455, :482  (V1 in VIEW) the cord comment and the eye comment are one concept: a saved obs is bound to the first input of
-//                       its concept, so a lone eye comment is shown as the umbilical cord comment. TESTED below (test.fixme).
-//                       Fix: a separate concept for one of them.
+//   VW1 Medium Fixed (SL-1486) :455, :482  (V1 in VIEW) a lone eye comment was shown as the umbilical cord comment, because both
+//                       inputs used CIEL:168722. The eye comment now saves PIH:21917. TESTED below.
 //   VW2 Medium Fixed (SL-1487) :645, :1054  (V2 in VIEW) a lone Outcome summary was shown in Diagnoses, and with both filled the two
 //                       texts could be swapped. TESTED below.
 //   VW3 Low  :811 (and :927, same structure, not tested)  "Apnea of newborn" is a checkbox in an obsgroup of PIH:Visit Diagnoses that comes
@@ -289,7 +288,7 @@ test.describe('newbornDailyProgress', () => {
     await page.locator('#weight_kg input[type=text]').fill('2.9');
     await page.locator('#labs input[type=text]').fill('4.2');
     await page.locator('.exam').nth(0).getByLabel('Clean', { exact: true }).check();
-    await page.locator('.exam').nth(0).locator('input[type=text]').fill('Cord comment'); // (the eye comment is the same concept, see V1 and VW1)
+    await page.locator('.exam').nth(0).locator('input[type=text]').fill('Cord comment'); // (the eye comment is checked in VW1)
     await page.locator('.exam').nth(1).getByLabel('Clear', { exact: true }).check();
     await page.locator('.exam').nth(2).getByLabel('Jaundice', { exact: true }).check();
     await page.locator('#scores input[type=text]').nth(0).fill('3');
@@ -409,11 +408,9 @@ test.describe('newbornDailyProgress', () => {
     await expect(view.root.locator('h2, #buttons, input, select, textarea, button')).toHaveCount(0);
   });
 
-  // VW1 (Medium): the umbilical cord comment (:455) and the eye comment (:482) are two inputs of one concept (CIEL:168722; V1). A saved obs
-  // is bound to the first input of its concept, so a lone eye comment is shown as the cord comment. Intended: shown with the eyes.
-  // Remove test.fixme() when the concepts differ.
+  // VW1 (Medium, fixed in SL-1486): the eye comment (:482) used the concept of the umbilical cord comment (:455, CIEL:168722), so a lone
+  // eye comment was shown as the cord comment. It now saves PIH:21917.
   test('VW1: an eye comment is shown with the eyes, not with the umbilical cord', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ index: 1 });

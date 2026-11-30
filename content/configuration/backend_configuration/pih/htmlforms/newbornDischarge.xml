@@ -13,10 +13,10 @@
   -->
 
 <htmlform id="newborn-discharge"
-          formUuid="edb9d20b-6537-4593-9002-152bd3b61605"
-          htmlformUuid="8bd59bf2-ce32-40f5-900f-8090b835f9fb"
+          formUuid="c11e22f9-c6af-4619-b061-4e454bf21b4f"
+          htmlformUuid="25cc3ac9-8786-4a46-80d9-b2a841b356ce"
           formName="Newborn Discharge"
-          formEncounterType="153d3182-c76f-4047-b7f2-d83cf967b206" formVersion="1.1">
+          formEncounterType="153d3182-c76f-4047-b7f2-d83cf967b206" formVersion="3.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
 
@@ -419,7 +419,7 @@
                     </div>
                     <div>
                         <label>Comments about eyes</label>
-                        <obs conceptId="CIEL:168722" style="text" />
+                        <obs conceptId="PIH:21917" style="text" />
                     </div>
                 </div>
             </p>
