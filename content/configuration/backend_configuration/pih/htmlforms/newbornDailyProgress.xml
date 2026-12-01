@@ -387,6 +387,18 @@
                 <tr>
                     <td>
                         <!-- eight-columns: the 7 fields share the row equally (there is no seven-columns class) -->
+                        <ifMode mode="VIEW" include="true">
+                            <!-- VIEW only: each field shows its label above its value and unit (as in ENTER/EDIT), with equal gaps
+                                 between the fields. On a narrow screen whole fields move to a second row; a label or a value is
+                                 never split from its unit. -->
+                            <style>
+                                #newbornCondition .eight-columns { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; row-gap: 8px; }
+                                #newbornCondition .eight-columns > div { display: block; width: auto; }
+                                #newbornCondition .eight-columns > div label { display: block; white-space: nowrap; }
+                                #newbornCondition .eight-columns > div .obs-field,
+                                #newbornCondition .eight-columns > div p { white-space: nowrap; }
+                            </style>
+                        </ifMode>
                         <div class="eight-columns">
                             <div>
                                 <p class="side-by-side">
@@ -463,15 +475,16 @@
                                 <label>
                                     <uimessage code="pihcore.postductalDifference"/>
                                 </label>
-                                <span class="obs-field">
-                                    <ifMode mode="VIEW" include="false">
+                                <ifMode mode="VIEW" include="false">
+                                    <span class="obs-field">
                                         <input id="postductalDifference" type="text" size="5" disabled="disabled"></input>
-                                    </ifMode>
-                                    <ifMode mode="VIEW" include="true">
-                                        <span id="postductalDifference" class="value"></span>
-                                    </ifMode>
-                                    <span class="append-to-value">%</span>
-                                </span>
+                                        <span class="append-to-value">%</span>
+                                    </span>
+                                </ifMode>
+                                <ifMode mode="VIEW" include="true">
+                                    <!-- value and unit on one line, so VIEW shows "8%" like the other fields -->
+                                    <span class="obs-field"><span id="postductalDifference" class="value"></span><span class="append-to-value">%</span></span>
+                                </ifMode>
                             </div>
                         </div>
                     </td>
