@@ -483,6 +483,9 @@
                     <render rID="CIEL:166706" rLabel="Thermal ablation" />
                     <render rID="CIEL:162810" rLabel="LEEP" />
                 </repeat>
+                <obs conceptId="CIEL:1651" style="checkbox"
+                     answerConceptId="CIEL:160849"
+                     answerCode="Palliative care"/>
                 <br/>
 
                 <repeat>
