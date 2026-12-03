@@ -1,5 +1,6 @@
 Question,Datatype,Possible Answers,input type,required?,skip logic?,concept for question,concepts for answers,group name (if part of concept group),concept group mapping
 Subform: encounter-provider-location-date.xml,Other,Subform — configuration/pih/subforms/encounter-provider-location-date.xml,subform,No,no,,,,
+Triage color,Coded,Green | Yellow | Orange | Red,dropdown,No,"Hidden in ENTER/EDIT, set from the status bar priority (SL-1535); shown in VIEW",PIH:10668,PIH:8887|PIH:10667|PIH:10666|PIH:8886,,
 Referral,Coded,Referral form received,checkbox,No,Yes → show #refForm,PIH:20858,CIEL:1065,,
 Upload referral,Coded,N/A,radio,No,no,PIH:13756,,,
 Referral from:,Coded,Peripheral Health Unit | CHW (Community Health Worker) | Traditional birth attendant (TBA) | Self-refer | Other,radio,Yes,Peripheral Health Unit → show #refer-date; CHW (Community Health Worker) → show #refer-date; Traditional birth attendant (TBA) → show #refer-date; Other → show #other-referee,PIH:10647,PIH:12368|CIEL:1555|CIEL:1575|CIEL:978|CIEL:5622,,

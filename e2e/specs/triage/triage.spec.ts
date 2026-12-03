@@ -27,6 +27,8 @@ import { EntryFormPage, expectViewShowsSavedObs, selectDefaultProvider, VISIT_PA
 //   calculateTriagePriority() (on every .obs-field change and on load) = max(evaluateVitals() from the vitals widget, evaluateSymptoms());
 //     sets #sticky to triage-label-green/yellow/orange or triage-dark-red and #statusMessage to Normal / Prompt / Urgent / STAT.
 //     evaluateSymptoms(): any ticked .redObs -> STAT, else any .orangeObs -> Urgent, else any .yellowObs -> Prompt, else Normal (greenObs ignored).
+//     SL-1535: it also sets the hidden #triage-color obs (Triage color classification, PIH:10668) to Green / Yellow / Orange / Red, so the
+//     color is saved; on load in EDIT it recalculates it from the saved answers. The VIEW shows it as "Triage color" (#triage-color-row).
 //   validateForm() (on document change and click): Save is enabled only when every visible select/input in #disposition has a value
 //     (Admission shows a required location select) and the vitals widget does not require "contact the doctor" (drContactRequiredAndMissing).
 //   evaluateIsolationStatus(): duplicate of tb-symptom-screening-widget.js: #isolationMsg shows when all four TB radios are "yes".
@@ -55,6 +57,10 @@ const pickProviderAndLocation = async (page: Page) => {
   await selectDefaultProvider(page);
   await page.locator('#encounterLocation select').selectOption({ index: 1 });
 };
+
+// SL-1535: the answer of the hidden triage color obs for each banner message.
+const SAVED_COLOR: Record<string, string> = { Normal: 'Green', Prompt: 'Yellow', Urgent: 'Orange', STAT: 'Red' };
+const savedColor = (page: Page) => page.locator('#triage-color select option:checked');
 
 const fillVital = async (page: Page, id: string, value: string) => {
   await page.locator(`#${id} input`).fill(value);
@@ -243,6 +249,7 @@ test.describe('triage', () => {
       }
       await expect(page.locator('#statusMessage')).toHaveText(p.message);
       await expect(page.locator('#sticky')).toHaveClass(new RegExp(`\\b${p.colour}\\b`));
+      await expect(savedColor(page)).toHaveText(SAVED_COLOR[p.message]); // SL-1535
     });
   }
 
@@ -370,6 +377,29 @@ test.describe('triage', () => {
     });
   }
 
+  test('saves the triage color shown in the status bar, and EDIT updates it when the answers change (SL-1535)', async ({ page, api }) => {
+    await page.getByLabel('High-risk pregnancy', { exact: true }).check();
+    await expect(page.locator('#statusMessage')).toHaveText('Urgent');
+    await saveWithPregnancyAnswers(page, 'yes');
+    const [encounter] = await getPatientEncounters(api, context.patient.uuid);
+    expect((await obsSummary(api, encounter.uuid)).filter((o) => o.startsWith('Triage color classification='))).toEqual([
+      'Triage color classification=Orange',
+    ]);
+
+    const editUrl = EntryFormPage.enterUrl(FORM, context).replace('enterHtmlFormWithStandardUi', 'editHtmlFormWithStandardUi');
+    await page.goto(`${editUrl}&encounterId=${encounter.uuid}`);
+    await expect(page.locator('#statusMessage')).toHaveText('Urgent'); // recalculated on load from the saved symptom
+    await expect(savedColor(page)).toHaveText('Orange');
+    await page.getByLabel('Convulsing', { exact: true }).check();
+    await expect(page.locator('#statusMessage')).toHaveText('STAT');
+    await page.locator(SAVE).click();
+    await new EntryFormPage(page, FORM).expectSaved();
+
+    expect((await obsSummary(api, encounter.uuid)).filter((o) => o.startsWith('Triage color classification='))).toEqual([
+      'Triage color classification=Red',
+    ]);
+  });
+
   test('postSubmissionAction :12: an active Pregnancy enrollment is left as it is (SL-1527)', async ({ page, api }) => {
     const start = new Date(Date.now() - 21 * 86400000).toISOString(); // delivered 3 weeks ago
     const enroll = await api.post('programenrollment', {
@@ -421,6 +451,7 @@ test.describe('triage', () => {
         'Triage diagnosis or symptom=Normal labor', // "Labour signs (37+ weeks)"
         'Triage diagnosis or symptom=Vaginal bleeding',
         'Disposition categories=Discharged',
+        'Triage color classification=Orange', // SL-1535: Vaginal bleeding is an orange symptom
       ]),
     );
     // the four TB symptoms are saved as the answers of "TB symptom present"
@@ -505,6 +536,9 @@ test.describe('triage', () => {
     // the TB rows: "no" for night sweats, "yes" for the others
     await expect(tbRow(page, 0).locator('.value')).toHaveText('[X] yes');
     await expect(tbRow(page, 2).locator('.value')).toHaveText('[X] no');
+    // SL-1535: the saved triage color (the convulsion is a red symptom), in place of the status bar
+    await expect(page.locator('#triage-color-row')).toBeVisible();
+    await expect(page.locator('#triage-color .value')).toHaveText('Red');
     // not answered / not rendered: the "other referral" text, the lab results, the PHQ-2; the status bar, the title and the buttons are ENTER/EDIT only (:288, :629)
     await expect(page.locator('#other-referee .value')).toHaveCount(0);
     await expect(page.locator('.bordered-section .value, #rapid-tests-widget .value')).toHaveCount(0);

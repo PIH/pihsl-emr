@@ -151,8 +151,27 @@
     </style>
 
     <ifMode mode="VIEW" include="false">
+        <style>
+            /* SL-1535: set by calculateTriagePriority() and shown by the banner while entering or editing */
+            #triage-color-row {
+                display: none;
+            }
+        </style>
         <script type="text/javascript">
             const tbSymptomPresent = '<lookup expression="fn.getConcept('PIH:11563').id"/>';
+
+            // SL-1535: answers of the triage color obs, indexed by priority value (0 green, 1 yellow, 2 orange, 3 red)
+            const triageColorConceptIds = [
+                '<lookup expression="fn.getConcept('PIH:8887').id"/>',
+                '<lookup expression="fn.getConcept('PIH:10667').id"/>',
+                '<lookup expression="fn.getConcept('PIH:10666').id"/>',
+                '<lookup expression="fn.getConcept('PIH:8886').id"/>'
+            ];
+
+            // sets the value only, without a change event: change events from obs fields recalculate the priority
+            function saveTriageColor(priority) {
+                getField('triage-color.value').val(triageColorConceptIds[priority.value]);
+            }
 
             function evaluateSymptoms() {
                     let priority = priorities.GREEN;
@@ -195,6 +214,7 @@
                     }
                     jq('#sticky').removeClass(classNames).addClass(globalPriority.triageClassName ? globalPriority.triageClassName : globalPriority.className);
                     jq('#statusMessage').text(globalPriority.message);
+                    saveTriageColor(globalPriority);
                     return globalPriority;
             }
 
@@ -318,6 +338,17 @@
             </span>
         </subform>
     </ifMode>
+
+    <!-- SL-1535: the triage color shown in the banner, saved so that reports can use it. calculateTriagePriority()
+         sets it when entering or editing the form, where it is hidden; the view shows it in place of the banner -->
+    <div id="triage-color-row">
+        <p class="side-by-side">
+            <obs id="triage-color" conceptId="PIH:10668" style="dropdown"
+                 labelText="Triage color"
+                 answerConceptIds="PIH:8887,PIH:10667,PIH:10666,PIH:8886"
+                 answerCodes="Green,Yellow,Orange,Red"/>
+        </p>
+    </div>
 
     <div id="refer-from" >
         <h4><uimessage code="Referral"/></h4>
