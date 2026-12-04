@@ -617,6 +617,10 @@
         <subform path="configuration/pih/subforms/lab-results-section.xml"/>
     </div>
 
+    <div>
+        <subform path="configuration/pih/subforms/mental-health-phq2.xml"/>
+    </div>
+
     <!-- SL-1527: pregnancy status; "delivered in the last 6 weeks" is asked (and required) only when not pregnant -->
     <div id="pregnancy-status">
         <p class="side-by-side">
@@ -635,10 +639,6 @@
                  answerConceptIds="CIEL:1065,CIEL:1066"
                  answerCodes="yes,no"/>
         </p>
-    </div>
-
-    <div>
-        <subform path="configuration/pih/subforms/mental-health-phq2.xml"/>
     </div>
 
     <!-- Pregnancy group -->
