@@ -12,10 +12,10 @@
   ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
   -->
 
-<htmlform formUuid="6a25ba50-cba6-44c2-a132-9fad31e01f17"
+<htmlform formUuid="71194d58-89e9-44bd-9f9c-ed051db701ba"
           formName="Cervical Cancer Screening"
           formEncounterType="820a80b0-1d59-407e-acbb-56abb69abd35"
-          formVersion="1.0">
+          formVersion="2.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction" />
@@ -228,8 +228,11 @@
              headerCode="Visit type">
         <div class="section-container">
             <p class="side-by-side">
+                <!-- SL-1511 (form version 2.0): visit types renamed and changed; 21602, 21604, 21605 and 21606 are no longer
+                     offered. Encounters saved with version 1.0 open with cervicalCancerScreening_v1.0.xml -->
                 <obs id="cc-visit-reason" conceptId="CIEL:164181" style="radio"
-                     answerConceptIds="PIH:21609,PIH:21600,PIH:21601,PIH:21602,PIH:21603,PIH:21604,PIH:21605,PIH:21606,PIH:21607"
+                     answerConceptIds="PIH:21609,PIH:21600,PIH:21603,PIH:21936,PIH:11521,PIH:21601,PIH:21614,PIH:21937,PIH:21607"
+                     answerCodes="Initial Screening,Postponed Treatment,1 year subsequent check-up after treatment,Subsequent screening,Referral,Problem Visit after treatment,Postponed Thermal ablation,Post Treatment related Thermal Ablation,Referral for Thermal Ablation/LEEP"
                      answerSeparator="&lt;br /&gt;"/>
             </p>
         </div>

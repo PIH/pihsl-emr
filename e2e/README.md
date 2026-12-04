@@ -34,7 +34,7 @@ One spec per form, in `specs/<xml file name without .xml>/`. *Form name*, *Form 
 | `ayfsFollowup.xml` | AYFS Followup | 1.0 | `2db3e8df-f950-493f-85b2-90a9477cd02f` | AYFS Followup | `73399721-644e-494b-86c9-5dd345072db3` |
 | `ayfsIntake.xml` | AYFS Initial | 1.0 | `c225bf8c-40ff-4911-83e0-44c876bc3865` | AYFS Initial | `1f3375af-fd9e-42a9-954e-99533ee15de9` |
 | `ballardScore.xml` | Ballard Score | 1.0 | `ca499bac-1a8d-4d92-8b36-8b30ab771f12` | Ballard Score | `8e027b32-13de-491b-9f29-534d21a48f0d` |
-| `cervicalCancerScreening.xml` | Cervical Cancer Screening | 1.0 | `6a25ba50-cba6-44c2-a132-9fad31e01f17` | Cervical Cancer Screening | `820a80b0-1d59-407e-acbb-56abb69abd35` |
+| `cervicalCancerScreening.xml` | Cervical Cancer Screening | 2.0 | `71194d58-89e9-44bd-9f9c-ed051db701ba` | Cervical Cancer Screening | `820a80b0-1d59-407e-acbb-56abb69abd35` |
 | `checkin.xml` | Check-In | 3.0 | `c233ca6a-ebe2-4d5a-8f79-466c3aced2a0` | Check-In | `55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b` |
 | `checkinMaternal.xml` | Maternal Check-In | 1.0 | `9a5a5d5b-4e99-43a0-8b66-8c9b97963354` | Sierra Leone Maternal Check-in | `251c03fa-a9dc-4157-855f-b016f4fae9ab` |
 | `delivery.xml` | MCH Delivery | 4.0 | `4d90fcbb-0b2e-4667-bd57-7571d44ac086` | MCH Delivery | `00e5ebb2-90ec-11e8-9eb6-529269fb1459` |

@@ -17,6 +17,8 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 // Scripts: setUpNextAndSubmitButtons() (:51): only wires #submit; nothing observable. prior-vital-signs-widget, rapid-tests-widget
 //   and drug-order-widget are shared (see _shared).
 // Side effects on save: ApplyDispositionAction and CleanDiagnosisConstructAction (:20-21); no enrolment.
+// Versions: this is form version 2.0 (SL-1511: new visit types, new form uuid). Encounters saved with version 1.0 open with
+//   cervicalCancerScreening_v1.0.xml in VIEW and EDIT (tested below).
 // Not covered here: lab orders (pihLabOrder :357) and drug orders (:509; a saved order cannot be purged), the disposition,
 // the diagnosis search, the prior vitals box and rapid tests (see _shared). EDIT: one save, reopen, change, save round-trip (SL-1462). VIEW: the
 // last test saves a filled form and checks every saved value is shown (expectViewShowsSavedObs) under the form's own labels, and the EDIT round-trip
@@ -34,6 +36,33 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 const FORM = 'cervicalCancerScreening.xml';
 const CERVICAL_SCREENING_ENCOUNTER_TYPE_UUID = '820a80b0-1d59-407e-acbb-56abb69abd35'; // formEncounterType, line 16
 const SAVE = '#buttons input.submitButton';
+
+// SL-1511: form version 2.0 (this file) offers these visit types; version 1.0 (cervicalCancerScreening_v1.0.xml, form uuid below)
+// offered the second list, under the concept names.
+const FORM_V1 = 'cervicalCancerScreening_v1.0.xml';
+const FORM_V1_UUID = '6a25ba50-cba6-44c2-a132-9fad31e01f17';
+const VISIT_TYPES = [
+  'Initial Screening',
+  'Postponed Treatment',
+  '1 year subsequent check-up after treatment',
+  'Subsequent screening',
+  'Referral',
+  'Problem Visit after treatment',
+  'Postponed Thermal ablation',
+  'Post Treatment related Thermal Ablation',
+  'Referral for Thermal Ablation/LEEP',
+];
+const VISIT_TYPES_V1 = [
+  'VIA screening',
+  'Postponed cryotherapy',
+  'Treatment complication related',
+  'Cryotherapy, TA, LEEP',
+  'One year follow-up',
+  'One year follow-up appointment after cryotherapy treatment at last visit',
+  'Routine VIA screening',
+  'Screening patient who had VIA-negative at last screening visit',
+  'Referral for Cryotherapy, TA, LEEP',
+];
 
 const radioOf = (page: Page, rowText: string) => page.locator('p', { hasText: rowText }).locator('input[type=radio]');
 
@@ -244,6 +273,7 @@ test.describe('cervicalCancerScreening', () => {
       'Location on uterine cervix: Right lower quadrant of uterine cervix': 'Q3',
       'Reasons for referral (coded): Cryotherapy of lesion of cervix': 'Cryotherapy',
       [`Return visit date: ${apptYear}-04-09`]: `09 Apr ${apptYear}`,
+      'Visit type: VIA screening': '[X] Initial Screening', // SL-1511: the form's own label
     });
     const shown = await view.valueTexts();
     for (const expected of ['2', '03 May 2026', '[X] positive', '[X] on ART', '[X] Q1', '[X] Q3', '[X] VIA positive', '[X] Cryotherapy', 'Return in 12 months', `09 Apr ${apptYear}`]) {
@@ -257,5 +287,53 @@ test.describe('cervicalCancerScreening', () => {
       expect(shown, unexpected).not.toContain(unexpected);
     }
     await expect(view.page.locator('#treatment-rx .value')).toHaveCount(0);
+  });
+
+  // SL-1511 (form version 2.0): the visit types were renamed and changed (two new PIH concepts, 21936 and 21937).
+  test('SL-1511: offers the nine visit types, and saves Subsequent screening under its new concept', async ({ page, api, createEntryContext }) => {
+    const context = await open(page, createEntryContext);
+    const visitTypes = page.locator('#cc-visit-reason label');
+    await expect(visitTypes).toHaveText(VISIT_TYPES);
+    await page.locator('#cc-visit-reason').getByLabel('Subsequent screening', { exact: true }).check();
+    await selectDefaultProvider(page);
+    await page.locator(SAVE).click();
+    await expect(page).toHaveURL(VISIT_PAGE_URL);
+    const [encounter] = await getPatientEncounters(api, context.patient.uuid);
+    expect((await obsSummary(api, encounter.uuid)).filter((o) => o.startsWith('Visit type='))).toEqual(['Visit type=Subsequent screening visit']);
+
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounter.uuid, {
+      'Visit type: Subsequent screening visit': '[X] Subsequent screening',
+    });
+    expect(await view.valueTexts()).toContain('[X] Subsequent screening');
+  });
+
+  // Encounters saved with form version 1.0 keep opening with cervicalCancerScreening_v1.0.xml: htmlformentryui looks for
+  // <form>_v<version of the encounter's form>.xml before the form itself, in VIEW (the visit page) and in EDIT.
+  test('SL-1511: an encounter saved with form version 1.0 opens with the version 1.0 visit types, in VIEW and EDIT', async ({
+    page,
+    api,
+    createEntryContext,
+  }) => {
+    const context = await open(page, createEntryContext);
+    // an encounter saved before SL-1511: entered with the version 1.0 file, with a visit type only version 1.0 offers
+    await EntryFormPage.open(page, FORM_V1, context);
+    await expect(page.locator('#cc-visit-reason label')).toHaveText(VISIT_TYPES_V1);
+    await page.locator('#cc-visit-reason').getByLabel('Routine VIA screening', { exact: true }).check();
+    await selectDefaultProvider(page);
+    await page.locator(SAVE).click();
+    await expect(page).toHaveURL(VISIT_PAGE_URL);
+    const [encounter] = await getPatientEncounters(api, context.patient.uuid);
+    const formRes = await api.get(`encounter/${encounter.uuid}?v=custom:(form:(uuid,version))`);
+    expect((await formRes.json()).form).toMatchObject({ uuid: FORM_V1_UUID, version: '1.0' });
+    const encounterUuid = encounter.uuid;
+
+    // the visit page asks for cervicalCancerScreening.xml, and gets version 1.0
+    const view = await expectViewShowsSavedObs(page, api, FORM, encounterUuid);
+    expect(await view.valueTexts()).toContain('[X] Routine VIA screening');
+
+    const editUrl = EntryFormPage.enterUrl(FORM, context).replace('enterHtmlFormWithStandardUi', 'editHtmlFormWithStandardUi');
+    await page.goto(`${editUrl}&encounterId=${encounterUuid}`);
+    await expect(page.locator('#cc-visit-reason label')).toHaveText(VISIT_TYPES_V1);
+    await expect(page.locator('#cc-visit-reason').getByLabel('Routine VIA screening', { exact: true })).toBeChecked();
   });
 });

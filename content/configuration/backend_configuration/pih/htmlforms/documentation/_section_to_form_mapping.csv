@@ -14,7 +14,8 @@ ancProgress_v1.0.xml,Entry form (older version),ANC Progress,ANC Progress,1.0,ce
 ayfsFollowup.xml,Entry form,AYFS Followup,AYFS Followup,1.0,73399721-644e-494b-86c9-5dd345072db3,2db3e8df-f950-493f-85b2-90a9477cd02f
 ayfsIntake.xml,Entry form,AYFS Initial,AYFS Initial,1.0,1f3375af-fd9e-42a9-954e-99533ee15de9,c225bf8c-40ff-4911-83e0-44c876bc3865
 ballardScore.xml,Entry form,Ballard Score,Ballard Score,1.0,8e027b32-13de-491b-9f29-534d21a48f0d,ca499bac-1a8d-4d92-8b36-8b30ab771f12
-cervicalCancerScreening.xml,Entry form,Cervical Cancer Screening,Cervical Cancer Screening,1.0,820a80b0-1d59-407e-acbb-56abb69abd35,6a25ba50-cba6-44c2-a132-9fad31e01f17
+cervicalCancerScreening.xml,Entry form,Cervical Cancer Screening,Cervical Cancer Screening,2.0,820a80b0-1d59-407e-acbb-56abb69abd35,71194d58-89e9-44bd-9f9c-ed051db701ba
+cervicalCancerScreening_v1.0.xml,Entry form (older version),Cervical Cancer Screening,Cervical Cancer Screening,1.0,820a80b0-1d59-407e-acbb-56abb69abd35,6a25ba50-cba6-44c2-a132-9fad31e01f17
 checkin.xml,Entry form,Check-In,Check-In,3.0,55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b,c233ca6a-ebe2-4d5a-8f79-466c3aced2a0
 checkinMaternal.xml,Entry form,SL Maternal Check-in,Maternal Check-In,1.0,251c03fa-a9dc-4157-855f-b016f4fae9ab,9a5a5d5b-4e99-43a0-8b66-8c9b97963354
 checkin_v2.0.xml,Entry form (older version),Check-In,Check-In,2.0,55a0d3ea-a4d7-4e88-8f01-5aceb2d3c61b,6058e2e0-7428-11e5-a837-0800200c9a66
