@@ -13,10 +13,11 @@
   -->
 
 <!--
-  This form is formVersion 2.0, so htmlformentryui views and edits its encounters with mentalHealth_v2.0.xml
-  when that file exists. pihemr ships a different form (ZL "Mental Health Assessment V2") under that name,
-  so this distro keeps its own mentalHealth_v2.0.xml, identical to this file. Keep the two files the same
-  while this form stays at formVersion 2.0.
+  mentalHealth_v2.0.xml is a symlink to this file. This form is formVersion 2.0, and htmlformentryui views and
+  edits encounters with <form>_v<form version>.xml when that file exists. pihemr ships a different form (the ZL
+  "Mental Health Assessment V2") as mentalHealth_v2.0.xml; the symlink overrides it so that Sierra Leone
+  encounters keep using this form. Needed until UHM-9703 (stop overriding pihemr forms) is implemented.
+  Before giving this form a new version, replace the symlink with a real copy of this file.
 -->
 
 <htmlform id="mh-assessment"
