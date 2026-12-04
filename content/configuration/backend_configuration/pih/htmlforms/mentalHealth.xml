@@ -12,6 +12,13 @@
   ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
   -->
 
+<!--
+  This form is formVersion 2.0, so htmlformentryui views and edits its encounters with mentalHealth_v2.0.xml
+  when that file exists. pihemr ships a different form (ZL "Mental Health Assessment V2") under that name,
+  so this distro keeps its own mentalHealth_v2.0.xml, identical to this file. Keep the two files the same
+  while this form stays at formVersion 2.0.
+-->
+
 <htmlform id="mh-assessment"
           class="simple-form-ui"
           formUuid="55399407-F739-4647-B940-A68CC45483F4"
