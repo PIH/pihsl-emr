@@ -303,7 +303,7 @@ test.describe('triage', () => {
   });
 
   test('saving without the referral source, transport and pregnancy status is refused with "Required"', async ({ page, api }) => {
-    // required="true" on #role-refer (:350), #transport (:398) and #pregnant (:592)
+    // required="true" on #role-refer (:381), #transport (:429) and #pregnant (:627)
     await pickProviderAndLocation(page);
     await page.locator('#encounter-disposition select').selectOption({ label: 'Discharge' });
     await page.locator(SAVE).click();
@@ -334,6 +334,12 @@ test.describe('triage', () => {
     const obs = await obsSummary(api, encounter.uuid);
     expect(obs).toContain('Pregnancy status=Yes');
     expect(obs.filter((o) => o.startsWith('Delivered within the last 6 weeks='))).toEqual([]);
+  });
+
+  test('the pregnancy status questions come right before the Pregnancy group (SL-1527)', async ({ page }) => {
+    const next = page.locator('#pregnancy-status + .section-container');
+    await expect(next.getByRole('radio', { name: 'A', exact: true })).toBeVisible();
+    await expect(next.getByRole('radio', { name: 'C', exact: true })).toBeVisible();
   });
 
   // Fills what Save needs (provider, location, referral, transport, disposition), answers the pregnancy questions and saves.
