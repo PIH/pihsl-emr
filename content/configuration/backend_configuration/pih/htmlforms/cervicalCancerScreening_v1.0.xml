@@ -1,0 +1,607 @@
+<!--
+  ~ The contents of this file are subject to the OpenMRS Public License
+  ~ Version 1.0 (the "License"); you may not use this file except in
+  ~ compliance with the License. You may obtain a copy of the License at
+  ~ http://license.openmrs.org
+  ~
+  ~ Software distributed under the License is distributed on an "AS IS"
+  ~ basis, WITHOUT WARRANTY OF ANY KIND, either express or implied. See the
+  ~ License for the specific language governing rights and limitations
+  ~ under the License.
+  ~
+  ~ Copyright (C) OpenMRS, LLC.  All Rights Reserved.
+  -->
+
+<htmlform formUuid="6a25ba50-cba6-44c2-a132-9fad31e01f17"
+          formName="Cervical Cancer Screening"
+          formEncounterType="820a80b0-1d59-407e-acbb-56abb69abd35"
+          formVersion="1.0">
+
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
+    <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.CleanDiagnosisConstructAction" />
+
+    <macros>
+        <macro key="imageBase" value="/openmrs/ms/uiframework/resource/file/configuration/pih/htmlforms/images"/>
+    </macros>
+
+    <style type="text/css">
+        #vitals fieldset p {
+            vertical-align: top;
+            display: inline-block;
+            float: none;
+        }
+
+        #vitals fieldset .left {
+            vertical-align: top;
+            display: inline-block;
+            float: none;
+        }
+
+        <ifMode mode="VIEW" include="false">
+            #data-collection {
+                display: inline-block;
+                width: 58%;
+                vertical-align: top;
+            }
+
+        </ifMode>
+
+    </style>
+
+    <script type="text/javascript">
+
+        jq(function() {
+            // handlers for next and submit buttons, see nextAndSubmitButtons.js
+            setUpNextAndSubmitButtons();
+        });
+
+    </script>
+
+    <ifMode mode="VIEW" include="false">
+        <h2>
+            <label>
+                <uimessage code="Cervical Cancer Screening"/>
+            </label>
+        </h2>
+    </ifMode>
+
+    <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+        <span subform-parameter="encounter-location-widget">
+            <encounterLocation default="SessionAttribute:emrContext.sessionLocationId"
+                               tags="Maternal and Child Location"/>
+        </span>
+        <span subform-parameter="encounter-provider-widget">
+            <encounterProviderAndRole default="currentUser"
+                                      encounterRole="4f10ad1a-ec49-48df-98c7-1391c6ac7f05"
+                                      providerRoles="${providerGroup.group2}"
+                                      required="true"/>
+        </span>
+    </subform>
+
+    <section id="vitals" sectionTag="fieldset" headerTag="legend"
+             headerStyle="title" headerCode="Previous vital signs">
+        <div class="section-container">
+            <subform path="configuration/pih/subforms/prior-vital-signs-widget.xml"/>
+        </div>
+    </section>
+
+    <section id="rep-history" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Reproductive health history">
+        <div class="section-container two-columns">
+            <div>
+                <p class="narrow">
+                    <label>
+                        <uimessage code="pihcore.mch.para" />
+                    </label>
+                    <obs conceptId="CIEL:1053" width="4" required="false" id="paraInput" />
+                </p>
+
+                <p>
+                    <label>
+                        <uimessage code="Last menstrual period (LMP)" />
+                    </label>
+                    <obs conceptId="CIEL:1427" required="false" id="lmp" />
+                </p>
+                <br/>
+
+                <p>
+                    <label>
+                        <uimessage code="FP method" />
+                    </label>
+                    <repeat>
+                        <template>
+                            <obsgroup groupingConceptId="PIH:Family planning history construct" showIfEmpty="false">
+                                <obs conceptId="CIEL:374" answerConceptId="{acID}"
+                                     answerCode="{csName}" style="checkbox"/>
+                            </obsgroup>
+                        </template>
+                        <render acID="CIEL:104625" dID="104625" csName="Microgynon" />
+                        <render acID="CIEL:159783" dID="159783" csName="Other combined oral contraceptive (COC)" />
+                        <render acID="CIEL:78796"  dID="78796" csName="Microlut" />
+                        <render acID="CIEL:80784"  dID="80784" csName="Other progestin-only pill (POP)" />
+                        <render acID="CIEL:190"    dID="190" csName="Condoms" />
+                        <render acID="CIEL:907"    dID="907" csName="Depo-provera" />
+                        <render acID="PIH:21450"   dID="21450" csName="Sayana press" />
+                        <render acID="PIH:21478"   dID="21478"  csName="Copper T IUD" />
+                        <render acID="CIEL:165464" dID="165464" csName="Hormonal IUD" />
+                        <render acID="CIEL:1873"   dID="1873" csName="Jadelle" />
+                        <render acID="CIEL:76022"  dID="76022" csName="Implanon" />
+                        <render acID="CIEL:162422" dID="162422" csName="Other implant" />
+                        <render acID="CIEL:5277"   dID="5277" csName="pihcore.fp.rhythm" />
+                        <render acID="CIEL:136163" dID="136163" csName="Lactation amenorrhea method (LAM)" />
+
+                        <render acID="CIEL:1472" dID="1472" csName="pihcore.fp.tubalLig" />
+                        <render acID="CIEL:1489" dID="1489" csName="Vasectomy" />
+                    </repeat>
+                </p>
+            </div>
+
+            <div>
+                <p class="list-inline-wide">
+                    <label>
+                        <uimessage code="Abnormal vaginal bleeding?" />
+                    </label>
+                    <obs conceptId="CIEL:150802" style="radio"
+                         answerConceptIds="CIEL:1065,CIEL:1066"
+                         answerCodes="yes,no"/>
+                </p>
+
+                <p class="list-inline-wide">
+                    <label>
+                        <uimessage code="Screened for cervical cancer before?" />
+                    </label>
+                    <obs conceptId="PIH:21485" style="radio"
+                         answerConceptIds="CIEL:1065,CIEL:1066"
+                         answerCodes="yes,no"/>
+                </p>
+
+                <p class="list-inline-wide">
+                    <label>
+                        <uimessage code="Current abnormal PV discharge?" />
+                    </label>
+                    <obs conceptId="PIH:21486" style="radio"
+                         answerConceptIds="CIEL:1065,CIEL:1066"
+                         answerCodes="yes,no"/>
+                </p>
+
+                <p class="list-inline-wide">
+                    <label>
+                        <uimessage code="History of STD?" />
+                    </label>
+                    <obs conceptId="CIEL:156660" style="radio"
+                         answerConceptIds="CIEL:1065,CIEL:1066"
+                         answerCodes="yes,no"/>
+                </p>
+
+                <p class="side-by-side">
+                    <label>
+                        <uimessage code="Age at first coitus" />
+                    </label>
+                    <br/>
+                    <obs conceptId="PIH:21487" style="radio"
+                         answerConceptIds="PIH:21488,PIH:21489"
+                         answerCodes="less than 15,above 15 years old"
+                         answerSeparator="&lt;br /&gt;"/>
+                </p>
+
+                <p class="narrow">
+                    <label>
+                        <uimessage code="Age at first birth" />
+                    </label>
+                    <obs conceptId="CIEL:160339" showUnits="true"/>
+                </p>
+
+                <p class="list-inline-wide">
+                    <label>
+                        <uimessage code="Cigarette smoking?" />
+                    </label>
+                    <obs conceptId="CIEL:163731" style="radio"
+                         answerConceptIds="CIEL:1065,CIEL:1066"
+                         answerCodes="yes,no"/>
+                </p>
+
+                <p>
+                    <label>
+                        <uimessage code="Other OB/Gynecology history" />
+                    </label>
+
+                    <!-- Diagnosis history -->
+                    <repeat>
+                        <template>
+                            <obsgroup groupingConceptId="PIH:Visit Diagnoses" showIfEmpty="false">
+                                <obs conceptId="PIH:DIAGNOSIS" style="checkbox"
+                                     answerConceptId="{dxId}" answerCode="{msg}"/>
+                            </obsgroup>
+                        </template>
+                        <render dxId="CIEL:127"    msg="Dysmenorrhoea" />
+                        <render dxId="CIEL:113814" msg="Prior caesarean section" />
+
+                    </repeat>
+
+                    <obs conceptId="CIEL:160221" style="textarea" />
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="cc-visit-type" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Visit type">
+        <div class="section-container">
+            <p class="side-by-side">
+                <obs id="cc-visit-reason" conceptId="CIEL:164181" style="radio"
+                     answerConceptIds="PIH:21609,PIH:21600,PIH:21601,PIH:21602,PIH:21603,PIH:21604,PIH:21605,PIH:21606,PIH:21607"
+                     answerSeparator="&lt;br /&gt;"/>
+            </p>
+        </div>
+    </section>
+
+    <section id="hiv-status" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="HIV status">
+        <div class="section-container">
+            <p class="list-inline">
+                <label>
+                    <uimessage code="HIV Status" />
+                </label>
+                <obs conceptId="PIH:3753" style="radio"
+                     answerConceptIds="CIEL:703,CIEL:664,CIEL:1067"
+                     answerCodes="positive,negative,unknown" />
+            </p>
+
+            <p class="list-inline">
+                <label>
+                    <uimessage code="ART Status" />
+                </label>
+                <obs conceptId="CIEL:160119" style="radio"
+                     answerConceptIds="CIEL:1065,CIEL:1066"
+                     answerCodes="on ART,not on ART" />
+            </p>
+
+            <p class="list-inline">
+                <label>
+                    <uimessage code="HCT accepted" />
+                </label>
+                <obs conceptId="CIEL:165328" style="radio"
+                     answerConceptIds="CIEL:1065,CIEL:1066"
+                     answerCodes="yes,no" />
+            </p>
+        </div>
+    </section>
+
+    <section id="physical-exam" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Physical exam and diagnosis">
+        <div class="section-container">
+            <p class="side-by-side">
+                <label>
+                    <uimessage code="Lower abdomen tenderness"/>
+                </label>
+
+                <obs conceptId="PIH:21616" style="radio"
+                     answerConceptIds="CIEL:1065,CIEL:1066"
+                     answerCodes="yes,no"
+                     answerSeparator=""/>
+            </p>
+
+            <h3>
+                <uimessage code="Speculum Exam"/>
+            </h3>
+
+            <div class="two-columns">
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Abnormal vaginal discharge"/>
+                        </label>
+
+                        <obs conceptId="CIEL:123395" style="radio"
+                             answerConceptIds="CIEL:1065,CIEL:1066"
+                             answerCodes="yes,no"
+                             answerSeparator=""/>
+                    </p>
+
+                    <p>
+                        <label>
+                            <uimessage code="Perineum exam" />
+                        </label>
+                        <obs conceptId="PIH:20128" style="textarea" />
+                    </p>
+
+                    <p>
+                        <label>
+                            <uimessage code="Vulva exam" />
+                        </label>
+                        <obs conceptId="PIH:21618" style="textarea" />
+                    </p>
+                </div>
+                <div>
+                    <p class="side-by-side">
+                        <label>
+                            <uimessage code="Vaginal bleeding"/>
+                        </label>
+
+                        <obs conceptId="CIEL:147232" style="radio"
+                             answerConceptIds="CIEL:1065,CIEL:1066"
+                             answerCodes="yes,no"
+                             answerSeparator=""/>
+                    </p>
+
+                    <p>
+                        <label>
+                            <uimessage code="Cervix exam" />
+                        </label>
+                        <obs conceptId="CIEL:160968" style="textarea" />
+                    </p>
+                </div>
+            </div>
+
+            <h3>
+                <uimessage code="Diagnosis"/>
+            </h3>
+            <div id="data-collection">
+                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
+            </div>
+
+            <div id="encounter-diagnoses-target">
+            </div>
+        </div>
+    </section>
+
+    <section id="rapid-tests" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Laboratory tests">
+        <div class="section-container">
+            <h3>
+                <uimessage code="Rapid Tests" />
+            </h3>
+            <subform path="configuration/pih/subforms/rapid-tests-widget.xml"/>
+            <br/><br/>
+
+            <h3>
+                <uimessage code="Lab Orders" />
+            </h3>
+            <pihLabOrder />
+        </div>
+    </section>
+
+    <section id="integrated-serve" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Integrated services">
+        <div class="section-container two-columns">
+            <div>
+                <p class="side-by-side">
+                    <label>
+                        <uimessage code="Clinical breast exam (CBE)"/>
+                    </label>
+                    <br/>
+                    <obs conceptId="PIH:14180" style="radio"
+                         answerConceptIds="CIEL:1267,CIEL:1118,CIEL:1067"
+                         answerSeparator="&lt;br /&gt;"/>
+                </p>
+            </div>
+            <div>
+                <obs conceptId="PIH:21595" style="textarea"
+                     labelText="Other integrated services"/>
+            </div>
+        </div>
+    </section>
+
+    <section id="quads" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Visual inspection with acetic acid">
+        <div class="section-container">
+            <table>
+                <tr>
+                    <td width="30%" style="vertical-align:top;">
+                        <label>
+                            <uimessage code="Quadrants&amp;nbsp;involved" />
+                        </label>
+                        <repeat>
+                            <template>
+                                <obs conceptId="CIEL:170844" style="checkbox"
+                                     answerConceptId="{cId}" answerCode="Q{quad}" />
+                            </template>
+                            <render quad="1" cId="CIEL:170841" />
+                            <render quad="2" cId="CIEL:170842" />
+                            <render quad="3" cId="CIEL:170843" />
+                            <render quad="4" cId="CIEL:170840" />
+                        </repeat>
+                        <obs conceptId="CIEL:170844" style="checkbox"
+                             answerConceptId="CIEL:170839" />
+                    </td>
+                    <td width="70%">
+                        <ifMode mode="VIEW" include="false">
+                            <img alt="Cervix_quadrants" style="width: 70%; height: auto;"
+                                 src="$imageBase/CervixQuadrants.gif" />
+                        </ifMode>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+    <section id="via-test" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="VIA test results">
+        <div class="section-container two-columns">
+            <div>
+                <label>
+                    <uimessage code="Screening results"/>
+                </label>
+                <p class="in-line">
+                    <obs id="via-resultq" conceptId="CIEL:162816" style="radio"
+                         answerConceptIds="CIEL:664,CIEL:703,CIEL:167159"
+                         answerCodes="VIA negative,VIA positive,Suspect cancer"
+                         answerSeparator="">
+                        <controls>
+                            <when value="CIEL:703" thenDisplay="#via+" />
+                        </controls>
+                    </obs>
+                </p>
+            </div>
+            <div id="via+">
+                <repeat>
+                    <template>
+                        <p class="list-inline-wide">
+                            <label>
+                                <uimessage code="{qLabel}" />
+                            </label>
+                            <obs conceptId="{viaID}" style="radio"
+                                 answerConceptIds="CIEL:1065,CIEL:1066"
+                                 answerCodes="yes,no"/>
+                        </p>
+
+                    </template>
+                    <render viaID="PIH:21498" qLabel="Entire lesion seen" />
+                    <render viaID="PIH:21494" qLabel="Covers more than 75% of cervix" />
+                    <render viaID="PIH:21495" qLabel="Extends into endocervical canal/vagina" />
+                    <render viaID="PIH:21499" qLabel="Eligible for cryotherapy" />
+                </repeat>
+            </div>
+        </div>
+    </section>
+
+    <section id="treatment-consent" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Treatment consent form">
+        <div class="section-container">
+            <p>
+                <obs conceptId="CIEL:1710" answerConceptId="CIEL:1065"
+                     answerCode="I hereby agree and consent to the procedure cryotherapy to be performed on me, the nature of which has been explained to me. I understand that an assurance
+                has been given that the procedure will be performed by a particular person. I have also been informed what I need to care for myself after the procedure." />
+            </p>
+        </div>
+    </section>
+
+    <section id="treatment-rx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Treatment and prescriptions">
+        <div class="section-container">
+            <h2>
+                <uimessage code="Treatment" />
+            </h2>
+            <div>
+                <repeat>
+                    <template>
+                        <obs conceptId="CIEL:1651" style="checkbox"
+                             answerConceptId="{rID}"
+                             answerCode="{rLabel} performed"/>
+                    </template>
+                    <render rID="CIEL:162812" rLabel="Cryotherapy" />
+                    <render rID="CIEL:166706" rLabel="Thermal ablation" />
+                    <render rID="CIEL:162810" rLabel="LEEP" />
+                </repeat>
+                <obs conceptId="CIEL:1651" style="checkbox"
+                     answerConceptId="CIEL:160849"
+                     answerCode="Palliative care"/>
+                <br/>
+
+                <repeat>
+                    <template>
+                        <obs conceptId="PIH:21615" style="checkbox"
+                             answerConceptId="{rID}"
+                             answerCode="{rLabel} postponed"/>
+                    </template>
+                    <render rID="PIH:21600" rLabel="Cryotherapy" />
+                    <render rID="PIH:21614" rLabel="Thermal ablation" />
+                </repeat>
+                <br/><br/>
+
+                <label>
+                    <uimessage code="Reason for delay"/>
+                </label>
+                <obs conceptId="PIH:REASON TO POSTPONE TEXT" style="text" />
+            </div>
+            <br/><br/>
+
+            <h2>
+               <uimessage code="pihcore.visitNote.orders.medications" />
+            </h2>
+            <subform path="configuration/pih/subforms/drug-order-widget.xml"/>
+        </div>
+    </section>
+
+    <section id="referral-section" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Referral and reason">
+        <div class="section-container two-columns">
+            <div>
+                <p class="side-by-side">
+                    <obsgroup groupingConceptId="PIH:12837" showIfEmpty="false">
+                        <label>
+                            <uimessage code="Referred to"/>
+                        </label>
+                        <br/>
+
+                        <!-- ToDo:  radio or checkboxes?  Update answers -->
+                        <obs id="refer-to" conceptId="CIEL:1272" style="radio"
+                             answerConceptIds="PIH:7831,PIH:FAMILY PLANNING SERVICES,PIH:MENTAL HEALTH SERVICES,CIEL:5622"
+                             answerSeparator="&lt;br /&gt;">
+                            <controls>
+                                <when value="CIEL:5622" thenDisplay="#other-referral" />
+                            </controls>
+                        </obs>
+                        <br/>
+                        <div>
+                            <label>
+                                <uimessage code="if other, specify referral site" />
+                            </label>
+                            <obs conceptId="PIH:11134" style="text" />
+                        </div>
+                    </obsgroup>
+                </p>
+            </div>
+
+            <div>
+                <label>
+                    <uimessage code="Reason for referral" />
+                </label>
+                <repeat>
+                    <template>
+                        <obs conceptId="CIEL:1887" style="checkbox"
+                             answerConceptId="{rID}"
+                             answerCode="{rLabel}"/>
+                    </template>
+                    <render rID="CIEL:162810" rLabel="LEEP services" />
+                    <render rID="CIEL:162812" rLabel="Cryotherapy" />
+                    <render rID="CIEL:167159" rLabel="Suspected cancer" />
+                    <render rID="CIEL:5622"   rLabel="other" />
+                </repeat>
+                <br/>
+
+                <label>
+                    <uimessage code="if other gynecological condition, specify reason"/>
+                </label>
+                <obs conceptId="CIEL:164359" style="text" />
+            </div>
+        </div>
+    </section>
+
+    <section id="disposition-section" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Notes, Recommendations, Followup dates">
+        <div class="section-container">
+            <div class="two-columns">
+                <div>
+                    <div id="disposition">
+                        <encounterDisposition id="encounter-disposition" />
+                        <subform path="configuration/pih/subforms/cause-of-death-tree-widget.xml"/>
+                    </div>
+                </div>
+                <div>
+                    <p>
+                        <label>
+                            <uimessage code="Next appointment date"/>
+                        </label>
+                        <obs conceptId="PIH:RETURN VISIT DATE" allowFutureDates="true" allowPastDates="false" id="apptDate" required="false"/>
+                    </p>
+
+                    <label>
+                        <uimessage code="Notes and recommendations"/>
+                    </label>
+                    <obs conceptId="PIH:COMMENTS AT CONCLUSION OF EXAMINATION" style="textarea" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <submit submitClass="confirm right" submitCode="mirebalais.save"/>
+            <button type="button" class="cancel">
+                <uimessage code="emr.cancel"/>
+            </button>
+        </div>
+    </ifMode>
+
+</htmlform>

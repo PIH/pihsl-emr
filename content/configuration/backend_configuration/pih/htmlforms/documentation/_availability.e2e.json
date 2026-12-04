@@ -130,7 +130,7 @@
       "detail": "`adt` (`enableADT`, link :948)"
     },
     "cervicalCancerScreening": {
-      "formUuid": "6a25ba50-cba6-44c2-a132-9fad31e01f17",
+      "formUuid": "71194d58-89e9-44bd-9f9c-ed051db701ba",
       "path": "cervicalCancerScreening.xml",
       "offered": {
         "KGH": true,
