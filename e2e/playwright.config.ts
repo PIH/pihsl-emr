@@ -1,5 +1,6 @@
 import { devices, type PlaywrightTestConfig } from '@playwright/test';
 import type { PihemrWorkerOptions } from '@pih/pihemr-e2e/src/site';
+import type { PihappsWorkerOptions } from '@pih/pihapps-e2e/src/site';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 import { getSite } from './core/site';
@@ -9,7 +10,7 @@ dotenv.config({ path: path.resolve(__dirname, '.env') });
 // multiplies the test, expect and action timeouts. 1 (the default) is the setting for kgh-ci and kgh-demo.
 const factor = Number(process.env.E2E_TIMEOUT_FACTOR ?? 1);
 
-const config: PlaywrightTestConfig<{}, PihemrWorkerOptions> = {
+const config: PlaywrightTestConfig<{}, PihemrWorkerOptions & PihappsWorkerOptions> = {
   testDir: './specs',
   // Applies tsconfig.json's `paths` to every file, including the specs shared from pihemr (@pih/pihemr-e2e) outside this repo.
   tsconfig: './tsconfig.json',
