@@ -332,9 +332,14 @@
 
         <div class="block inline">
             <label>Summary of management in the hospital:</label>
-            <!-- NOTE: the capture form (maternalDischarge.xml) currently stores both the investigation and
-                 management summaries under CIEL:165399, so only one stored value exists for these two fields. -->
-            <obs class="obs-value" conceptId="CIEL:165399" style="textarea"/>
+            <!-- SL-1473: from form version 2.0 the management summary has its own concept (PIH:21942). Versions 1.0 and
+                 1.1 saved it as a second CIEL:165399 obs, which is bound here by obs order. -->
+            <includeIf velocityTest="$encounter.form.version.startsWith('1.')">
+                <obs class="obs-value" conceptId="CIEL:165399" style="textarea"/>
+            </includeIf>
+            <includeIf velocityTest="!$encounter.form.version.startsWith('1.')">
+                <obs class="obs-value" conceptId="PIH:21942" style="textarea"/>
+            </includeIf>
         </div>
 
         <!-- ===================== Discharge and Follow Up ===================== -->

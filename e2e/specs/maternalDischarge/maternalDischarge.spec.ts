@@ -25,22 +25,25 @@ import { EntryFormPage, ViewFormPage, selectDefaultProvider, viewMismatches, VIS
 // VIEW is covered by the Save&Print test (Home) and by a Transfer-out test, see VW1. Not covered here (cannot be purged or would change the patient for good): saving a drug order (an order blocks purging the encounter), a booked
 // appointment (appointment = yes), and the Death disposition (it marks the patient dead through core death handling, which may leave patient-level
 // data the harness does not purge); EDIT; the print dialog on the visit page (see maternalDischarge-print.spec.ts).
+// Versions: this is form version 2.0 (SL-1473: the management summary saves PIH:21942, new form uuid). Encounters saved with version 1.1 open with
+//   maternalDischarge_v1.1.xml in VIEW and EDIT (tested below), and those saved with 1.0 with maternalDischarge_v1.0.xml.
 //
 // Findings:
-//   V1 Medium :194,:204      "Summary of investigation done and results" and "Summary of management in the hospital" are both CIEL:165399
-//        ("Test result free text"): two obs of one concept are saved, so reports cannot tell them apart and the management summary has no concept
-//        of its own. Fix: give the management summary its own concept. (TESTED below with test.fixme)
+//   V1 (fixed in SL-1473, form version 2.0) :194,:206  "Summary of investigation done and results" and "Summary of management in the hospital" were
+//        both CIEL:165399 ("Test result free text"), so reports could not tell them apart. The management summary now saves PIH:21942 (tested).
 //   V2 Info :238  scheduleAppointment optional="true" renders a "schedule an appointment?" choice that is "yes" by default in ENTER (HFE
 //        ScheduleAppointmentElement): Save is blocked by six appointment errors until the user picks "No" or books one.
 //   VW1 Low :32,:63,:180  the VIEW styling hides every section legend (`#maternal-discharge legend` and `.title { display: none }`, deliberate) but the
 //        Clinical History obs (CIEL:160221) has no label of its own, unlike the test and hospital summaries (:192, :202; the print form shows
 //        "Clinical History:"), so in VIEW the history text appears with no heading at all. Fix: give the history obs a label. (TESTED with test.fixme)
-//   VW2 Medium :194,:204  the VIEW consequence of V1: the two CIEL:165399 obs are bound to the two fields in an order HFE does not guarantee
-//        (it varies from encounter to encounter), so the investigation and the management summaries are sometimes shown swapped (seen in the VIEW
-//        and in maternalDischarge-print, e.g. "Summary of investigation" showing "Oxytocin given"). Fix: V1 (own concept). Not tested as a
-//        failing test because it is random; the VIEW checks above compare the two summaries order-insensitively.
+//   VW2 (fixed in SL-1473, form version 2.0) :194,:206  the VIEW consequence of V1: the two CIEL:165399 obs were bound to the two fields by obs
+//        order, so a lone management summary was shown as the investigation summary (SL-1473, kghtest enc 1133) and both could come out swapped.
+//        Version 2.0 shows each summary in its own field (tested, including a lone management summary). Encounters saved with 1.0 or 1.1 keep the
+//        old behaviour: their stored data cannot tell the two summaries apart.
 
 const FORM = 'maternalDischarge.xml';
+const FORM_V1_1 = 'maternalDischarge_v1.1.xml'; // SL-1473: the form before version 2.0
+const FORM_V1_1_UUID = 'ccd256b4-a861-4ec2-88f8-6d56927a09b2';
 const SAVE = '#buttons input.submitButton';
 const PREGNANCY_PROGRAM = '6a5713c2-3fd5-46e7-8f25-36a0f7871e12';
 const ANTENATAL_STATE = 'a83896bf-9094-4a3c-b843-e75509a52b32';
@@ -191,7 +194,7 @@ test.describe('maternalDischarge', () => {
     for (const expected of [
       'Past medical history added (text): Normal delivery, uneventful stay',
       'Test result free text: Hb 11',
-      'Test result free text: Oxytocin, observation',
+      'Summary of hospital management (text): Oxytocin, observation', // SL-1473: PIH:21942
       'Diagnosis: Malaria',
       'Disposition categories: Home',
     ]) {
@@ -201,11 +204,9 @@ test.describe('maternalDischarge', () => {
 
     // VIEW: the saved text, the disposition and the diagnosis; no destination or death date for Home; the appointment block says none
     const view = await openView(page, api, (await dischargeEncounter(api, ctx)).uuid);
-    // (:194 and :204 are two obs of one concept (V1): HFE hands them to the two fields in no fixed order, so the VIEW may show the two summaries
-    // swapped (VW2): compare them sorted)
-    const texts = await view.valueTexts();
-    expect(texts.slice(1, 3).sort()).toEqual(['Hb 11', 'Oxytocin, observation']);
-    expect([texts[0], ...texts.slice(3)]).toEqual(['Normal delivery, uneventful stay', 'Home', 'Review at 6 weeks']);
+    expect(await view.valueTexts()).toEqual(['Normal delivery, uneventful stay', 'Hb 11', 'Oxytocin, observation', 'Home', 'Review at 6 weeks']);
+    await expect(view.page.locator('#test-summary .value')).toHaveText('Hb 11');
+    await expect(view.page.locator('#hospital-mgmt .value')).toHaveText('Oxytocin, observation');
     await expect(view.page.locator('#test-summary .value, #hospital-mgmt .value')).toHaveCount(2);
     await expect(view.page.locator('#encounter-disposition .value')).toHaveText('Home');
     await expect(view.page.locator('#transferExternalLocation .value, #dateOfDeath .value')).toHaveCount(0);
@@ -280,8 +281,8 @@ test.describe('maternalDischarge', () => {
     await expect(view.page.locator('#history').getByText(/history/i).filter({ visible: true })).not.toHaveCount(0); // a legend or a label
   });
 
-  // V1: remove test.fixme() when the management summary has its own concept.
-  test.fixme('V1: the investigation and management summaries are stored under different concepts', async ({ page, api }) => {
+  // V1 (SL-1473): the management summary has its own concept (PIH:21942) from form version 2.0.
+  test('V1: the investigation and management summaries are stored under different concepts', async ({ page, api }) => {
     await openForm(page, ctx);
     await fillDischarge(page, 'Home');
     await page.locator('#test-summary textarea').fill('Investigation summary');
@@ -295,5 +296,51 @@ test.describe('maternalDischarge', () => {
     expect(investigation).toBeDefined();
     expect(management).toBeDefined();
     expect(management?.concept.uuid).not.toBe(investigation?.concept.uuid);
+  });
+
+  // SL-1473 (VW2): a lone management summary was shown as the investigation summary, because both were CIEL:165399 and HFE binds them by obs order.
+  test('SL-1473: a lone management summary stays under "Summary of management", in VIEW and EDIT', async ({ page, api }) => {
+    await openForm(page, ctx);
+    await fillDischarge(page, 'Home');
+    await page.locator('#hospital-mgmt textarea').fill('Management only: IV fluids');
+    await page.locator(SAVE).click();
+    await expect(page).toHaveURL(VISIT_PAGE_URL);
+    const encounterUuid = (await dischargeEncounter(api, ctx)).uuid;
+
+    const view = await openView(page, api, encounterUuid);
+    await expect(view.page.locator('#hospital-mgmt .value')).toHaveText('Management only: IV fluids');
+    await expect(view.page.locator('#test-summary .value')).toHaveCount(0);
+
+    const editUrl = EntryFormPage.enterUrl(FORM, ctx).replace('enterHtmlFormWithStandardUi', 'editHtmlFormWithStandardUi');
+    await page.goto(`${editUrl}&encounterId=${encounterUuid}`);
+    await expect(page.locator('#hospital-mgmt textarea')).toHaveValue('Management only: IV fluids');
+    await expect(page.locator('#test-summary textarea')).toHaveValue('');
+  });
+
+  // Encounters saved with form version 1.1 keep opening with maternalDischarge_v1.1.xml (htmlformentryui looks for <form>_v<version>.xml first), so
+  // their two CIEL:165399 summaries are still shown, in VIEW (the visit page) and in EDIT.
+  test('SL-1473: an encounter saved with form version 1.1 opens with version 1.1, in VIEW and EDIT', async ({ page, api }) => {
+    await EntryFormPage.open(page, FORM_V1_1, ctx);
+    await expect(page.locator(SAVE)).toBeVisible();
+    await fillDischarge(page, 'Home');
+    await page.locator('#test-summary textarea').fill('Hb 11');
+    await page.locator('#hospital-mgmt textarea').fill('Oxytocin, observation');
+    await page.locator(SAVE).click();
+    await expect(page).toHaveURL(VISIT_PAGE_URL);
+    const encounterUuid = (await dischargeEncounter(api, ctx)).uuid;
+    const formRes = await api.get(`encounter/${encounterUuid}?v=custom:(form:(uuid,version))`);
+    expect((await formRes.json()).form).toMatchObject({ uuid: FORM_V1_1_UUID, version: '1.1' });
+    const displays = (await getEncounterObs(api, encounterUuid)).map((o) => o.display);
+    expect(displays).toEqual(expect.arrayContaining(['Test result free text: Hb 11', 'Test result free text: Oxytocin, observation']));
+
+    // the visit page asks for maternalDischarge.xml, and gets version 1.1 (both summaries shown; bound by obs order, so compared sorted)
+    const view = await openView(page, api, encounterUuid);
+    const summaries = await view.page.locator('#test-summary .value, #hospital-mgmt .value').allInnerTexts();
+    expect(summaries.map((t) => t.trim()).sort()).toEqual(['Hb 11', 'Oxytocin, observation']);
+
+    const editUrl = EntryFormPage.enterUrl(FORM, ctx).replace('enterHtmlFormWithStandardUi', 'editHtmlFormWithStandardUi');
+    await page.goto(`${editUrl}&encounterId=${encounterUuid}`);
+    const edited = [await page.locator('#test-summary textarea').inputValue(), await page.locator('#hospital-mgmt textarea').inputValue()];
+    expect(edited.sort()).toEqual(['Hb 11', 'Oxytocin, observation']);
   });
 });

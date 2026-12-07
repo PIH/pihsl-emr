@@ -38,8 +38,9 @@ laborProgress.xml,Entry form,Labour Progress,Labour Progress,1.0,ac5ec970-31b7-4
 maternalAdmission.xml,Entry form,Admission,Maternal Admission,1.0,260566e1-c909-4d61-a96f-c1019291a09d,2eceee55-4308-41b5-8d76-d5197cf57818
 maternalDeath.xml,Entry form,Maternal Death,Maternal Death,1.0,415b342e-9e4d-4496-bac4-7b6ffb8619f0,25485cdd-5cb3-4d91-abc4-029718254954
 maternalDischarge-print.xml,Print template,Maternal Discharge,Maternal Discharge (Print),1.0,2110a810-db62-4914-ba95-604b96010164,a5377e3a-228e-4186-b6f5-a86d0ba0d136
-maternalDischarge.xml,Entry form,Maternal Discharge,Maternal Discharge,1.1,2110a810-db62-4914-ba95-604b96010164,ccd256b4-a861-4ec2-88f8-6d56927a09b2
+maternalDischarge.xml,Entry form,Maternal Discharge,Maternal Discharge,2.0,2110a810-db62-4914-ba95-604b96010164,59548690-e91d-443a-aa90-bd19b51bf6b9
 maternalDischarge_v1.0.xml,Entry form (older version),Maternal Discharge,Maternal Discharge,1.0,2110a810-db62-4914-ba95-604b96010164,a934da8d-cc58-43e9-af9d-b11cb310728c
+maternalDischarge_v1.1.xml,Entry form (older version),Maternal Discharge,Maternal Discharge,1.1,2110a810-db62-4914-ba95-604b96010164,ccd256b4-a861-4ec2-88f8-6d56927a09b2
 mentalHealth.xml,Entry form,Mental Health Consult,Mental Health Intake,2.0,a8584ab8-cc2a-11e5-9956-625662870761,55399407-F739-4647-B940-A68CC45483F4
 mentalHealthFollowup.xml,Entry form,Mental Health Follow-up,Mental Health Follow-up,2.0,9d701a81-bb83-40ea-9efc-af50f05575f2,55DA9EF7-DCBE-4B9F-9A77-C905862BD565
 mentalHealthFollowup_v1.0.xml,Entry form (older version),Mental Health Follow-up,Mental Health Follow-up,1.0,9d701a81-bb83-40ea-9efc-af50f05575f2,33f2ec65-2ac5-4841-a627-10a76b2bb32c
