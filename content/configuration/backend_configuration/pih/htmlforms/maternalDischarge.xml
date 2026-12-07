@@ -13,10 +13,10 @@
   -->
 
 <htmlform id="maternal-discharge"
-          formUuid="ccd256b4-a861-4ec2-88f8-6d56927a09b2"
-          htmlformUuid="e299d169-e3ed-42bd-b560-1f5137d72c4d"
+          formUuid="59548690-e91d-443a-aa90-bd19b51bf6b9"
+          htmlformUuid="ba07f6e4-7651-40cb-9a7c-e446c896d570"
           formName="Maternal Discharge"
-          formEncounterType="2110a810-db62-4914-ba95-604b96010164" formVersion="1.1">
+          formEncounterType="2110a810-db62-4914-ba95-604b96010164" formVersion="2.0">
 
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.ApplyDispositionAction"/>
     <postSubmissionAction class="org.openmrs.module.pihcore.htmlformentry.action.PregnancyProgramPostpartumTransitionAction"/>
@@ -201,7 +201,9 @@
             <label>
                 <uimessage code="Summary of management in the hospital" />
             </label>
-            <obs conceptId="CIEL:165399" style="textarea" />
+            <!-- SL-1473 (form version 2.0): the management summary has its own concept; it used to share CIEL:165399 with the
+                 investigation summary above. Encounters saved with versions 1.0 and 1.1 open with maternalDischarge_v1.0.xml / _v1.1.xml -->
+            <obs conceptId="PIH:21942" style="textarea" />
         </div>
     </section>
 

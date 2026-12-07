@@ -13,28 +13,31 @@ import { EntryFormPage, selectDefaultProvider, VISIT_PAGE_URL } from '../../page
 // The print dialog itself, printing and the visit-page button are not covered. availability: documentation/_availability.e2e.md (an existing
 // Maternal Discharge encounter).
 //
-// Conditions in the form, from documentation inventory (maternalDischarge-print.inv.md): none (no ifMode/includeIf/when, no scripts).
+// Conditions in the form: includeIf on the encounter's form version (SL-1473): an encounter saved with maternalDischarge.xml 2.0 prints the
+// management summary from PIH:21942; one saved with version 1.0 or 1.1 prints a second CIEL:165399 obs there (both tested). No ifMode/when, no scripts.
 // Data read: patient details, encounter location/date, "Date of Admission" = latest earlier CIEL:1640 obs (:299, both states tested), diagnoses,
-// CIEL:160221 clinical history, CIEL:165399 twice (:330, :337), disposition and its comment, next appointment, provider/date signature.
+// CIEL:160221 clinical history, CIEL:165399 investigation summary (:330), management summary (:334-341), disposition and its comment, next
+// appointment, provider/date signature.
 // Side effects: none (read only). The inventory's [macro-undefined?] lead ($ui in the :299 lookup) is the UI utilities object, available in the view
 // session: the admission date renders (tested).
 // Not covered here: drug orders (never saved), appointment, provider name (staff name: not asserted), print dialog.
 //
 // Findings:
-//   V1 Low :334-337  the comment "only one stored value exists for these two fields" is stale: maternalDischarge.xml stores two CIEL:165399 obs
-//        (see maternalDischarge V1) and the print shows both (tested), but HFE matches them to the two blocks in no fixed order: on some encounters
-//        the investigation and management texts come out swapped (maternalDischarge VW2; the test compares them sorted). Fix: with distinct concepts, update.
+//   V1 (fixed in SL-1473, form version 2.0) :330-341  the two summaries were both CIEL:165399, so HFE matched them to the two blocks in no fixed
+//        order. Version 2.0 encounters print each summary in its own block (tested). Version 1.x encounters still print the two CIEL:165399 obs by
+//        obs order, so one with only a management summary prints it as the investigation summary: the stored data cannot tell them apart.
 //   V2 Low :343     the disposition widget in VIEW also prints the empty "Sites" (transfer destination) and "Death Date" fields for a Home discharge
 //        ("Disposition Home Sites ____ Death Date ____"), which a paper form would not carry. Fix: hide them with CSS in the print form.
 
 const FORM = 'maternalDischarge.xml';
+const FORM_V1_1 = 'maternalDischarge_v1.1.xml'; // SL-1473: the form before version 2.0
 const DISCHARGE_ENCOUNTER_TYPE = '2110a810-db62-4914-ba95-604b96010164';
 const PRINT_RESOURCE = 'file:configuration/pih/htmlforms/maternalDischarge-print.xml';
 const DATE = /\d{2} [A-Z][a-z]{2} \d{4}/;
 
 // Saves a Home discharge (no appointment) through the entry form and returns the new encounter's uuid.
-const saveDischarge = async (page: Page, context: EntryContext, api: Parameters<typeof getPatientEncounters>[0]): Promise<string> => {
-  await EntryFormPage.open(page, FORM, context);
+const saveDischarge = async (page: Page, context: EntryContext, api: Parameters<typeof getPatientEncounters>[0], form = FORM): Promise<string> => {
+  await EntryFormPage.open(page, form, context);
   await expect(page.locator('#buttons input.submitButton')).toBeVisible();
   await selectDefaultProvider(page);
   await page.locator('#encounterLocation select').selectOption({ index: 1 });
@@ -90,16 +93,23 @@ test.describe('maternalDischarge-print', () => {
 
     await expect(block(page, 'Diagnoses:')).toContainText('Malaria');
     await expect(block(page, 'Clinical History:').locator('.obs-value')).toHaveText('Normal delivery');
-    // V1: the two summaries are obs of one concept, which HFE binds to the two blocks in no fixed order (the print shows them swapped on some
-    // encounters), so only check that both texts are printed, one in each block
+    // SL-1473: each summary has its own concept, so each prints in its own block
+    await expect(block(page, 'Summary of investigation:').locator('.obs-value')).toHaveText('Hb 11');
+    await expect(block(page, 'Summary of management in the hospital:').locator('.obs-value')).toHaveText('Oxytocin given');
+    await expect(block(page, 'Discharge recommendations:').locator('.obs-value')).toHaveText('Review at 6 weeks');
+    await expect(page.locator('#disposition')).toContainText('Home');
+    await expect(page.locator('.signature .field')).toHaveCount(2);
+  });
+
+  // SL-1473: encounters saved before version 2.0 have both summaries under CIEL:165399; the print still shows both, one in each block (bound by
+  // obs order, so compared sorted)
+  test('SL-1473: an encounter saved with form version 1.1 prints both CIEL:165399 summaries', async ({ page, api }) => {
+    await renderPrint(page, await saveDischarge(page, ctx, api, FORM_V1_1));
     const summaries = [
       ...(await block(page, 'Summary of investigation:').locator('.obs-value').allInnerTexts()),
       ...(await block(page, 'Summary of management in the hospital:').locator('.obs-value').allInnerTexts()),
     ].map((t) => t.trim());
     expect(summaries.sort()).toEqual(['Hb 11', 'Oxytocin given']);
-    await expect(block(page, 'Discharge recommendations:').locator('.obs-value')).toHaveText('Review at 6 weeks');
-    await expect(page.locator('#disposition')).toContainText('Home');
-    await expect(page.locator('.signature .field')).toHaveCount(2);
   });
 
   test('"Date of Admission" shows the latest earlier CIEL:1640 obs', async ({ page, api }) => {

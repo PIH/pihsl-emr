@@ -52,7 +52,7 @@ One spec per form, in `specs/<xml file name without .xml>/`. *Form name*, *Form 
 | `maternalAdmission.xml` | Maternal Admission | 1.0 | `2eceee55-4308-41b5-8d76-d5197cf57818` | Admission | `260566e1-c909-4d61-a96f-c1019291a09d` |
 | `maternalDeath.xml` | Maternal Death | 1.0 | `25485cdd-5cb3-4d91-abc4-029718254954` | Maternal Death | `415b342e-9e4d-4496-bac4-7b6ffb8619f0` |
 | `maternalDischarge-print.xml` | Maternal Discharge (Print) | 1.0 | `a5377e3a-228e-4186-b6f5-a86d0ba0d136` | Maternal Discharge | `2110a810-db62-4914-ba95-604b96010164` |
-| `maternalDischarge.xml` | Maternal Discharge | 1.1 | `ccd256b4-a861-4ec2-88f8-6d56927a09b2` | Maternal Discharge | `2110a810-db62-4914-ba95-604b96010164` |
+| `maternalDischarge.xml` | Maternal Discharge | 2.0 | `59548690-e91d-443a-aa90-bd19b51bf6b9` | Maternal Discharge | `2110a810-db62-4914-ba95-604b96010164` |
 | `mentalHealth.xml` | Mental Health Intake | 2.0 | `55399407-F739-4647-B940-A68CC45483F4` | Mental Health Consult | `a8584ab8-cc2a-11e5-9956-625662870761` |
 | `mentalHealthFollowup.xml` | Mental Health Follow-up | 2.0 | `55DA9EF7-DCBE-4B9F-9A77-C905862BD565` | Mental Health Follow-up | `9d701a81-bb83-40ea-9efc-af50f05575f2` |
 | `ncd-followup-part-1.xml` | NCD Followup (Part 1) | 2.0 | `ab30cec8-b1f9-4383-90a7-03411337ebfb` | NCD Followup Part 1 only | `e02a8c32-4f14-4ff7-a4e9-2f087d9a1cf7` |

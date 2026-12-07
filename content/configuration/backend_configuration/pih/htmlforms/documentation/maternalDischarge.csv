@@ -3,7 +3,7 @@ Subform: encounter-provider-location-date.xml,Other,Subform — configuration/pi
 Diagnoses (encounterDiagnosesByObs),Other,Pick diagnoses,diagnoses widget,No,no,,,,
 Maternal Discharge,Text,N/A,textarea,No,no,CIEL:160221,,,
 Summary of investigation done and results,Text,N/A,textarea,No,no,CIEL:165399,,,
-Summary of management in the hospital,Text,N/A,textarea,No,no,CIEL:165399,,,
+Summary of management in the hospital,Text,N/A,textarea,No,no,PIH:21942,,,
 Subform: drug-order-widget.xml,Other,Subform — configuration/pih/subforms/drug-order-widget.xml,subform,No,no,,,,
 Disposition,Other,Disposition widget,disposition widget,Yes,no,,,,
 Discharge recommendation,Text,N/A,textarea,No,no,PIH:DISPOSITION COMMENTS,,,
