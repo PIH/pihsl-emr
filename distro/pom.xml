@@ -23,10 +23,10 @@
         <frontendVersion>1.49.0</frontendVersion>
         <parentGroup>org.pih.openmrs</parentGroup>
         <parentArtifact>pihemr-distro</parentArtifact>
-        <parentVersion>3.7.0</parentVersion>
+        <parentVersion>3.8.0-SNAPSHOT</parentVersion>
         <parentContentGroupId>org.pih.openmrs</parentContentGroupId>
         <parentContentArtifactId>pihemr-content</parentContentArtifactId>
-        <parentContentVersion>3.7.0</parentContentVersion>
+        <parentContentVersion>3.8.0-SNAPSHOT</parentContentVersion>
     </properties>
 
     <dependencies>
