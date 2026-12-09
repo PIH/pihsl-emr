@@ -153,30 +153,30 @@ create temporary table temp_mh_diagnosis
 select
        concept_name(value_coded,'en') AS diagnosis,
        obs_group_id,
-       @row_number:=if((@person_id=person_id) AND (@encounter_id=encounter_id) /*AND (@obs_group_id=obs_group_id)*/, @row_number + 1, 1) RANK,
+       @row_number:=if((@person_id=person_id) AND (@encounter_id=encounter_id) /*AND (@obs_group_id=obs_group_id)*/, @row_number + 1, 1) enc_rank,
        @person_id:=person_id person_id,
        @encounter_id:=encounter_id encounter_id
        -- ,@obs_group_id:=obs_group_id
 from   temp_obs 
 where  concept_id = concept_from_mapping('PIH','3064')--  AND person_id=114910
 order by person_id, encounter_id, obs_group_id, date_created asc;
-create index temp_mh_diagnosis_idx1 on temp_mh_diagnosis(encounter_id,rank);
+create index temp_mh_diagnosis_idx1 on temp_mh_diagnosis(encounter_id,enc_rank);
 
 
 update mch_maternity_form e
     inner join temp_mh_diagnosis o on e.encounter_id = o.encounter_id
 set e.presumed_or_confirmed_diagnosis = o.diagnosis
-where o.rank = 1;
+where o.enc_rank = 1;
 
 update mch_maternity_form e
     inner join temp_mh_diagnosis o on e.encounter_id = o.encounter_id
 set e.primary_diagnosis = CASE WHEN obs_from_group_id_value_coded_list_from_temp(o.obs_group_id, 'PIH', '7537', 'en') IS NOT NULL THEN TRUE ELSE FALSE END 
-where o.rank = 1;
+where o.enc_rank = 1;
 
 update mch_maternity_form e
     inner join temp_mh_diagnosis o on e.encounter_id = o.encounter_id
 set e.confirmed_diagnoses = CASE WHEN obs_from_group_id_value_coded_list_from_temp(o.obs_group_id, 'PIH', '1379', 'en') IS NOT NULL THEN TRUE ELSE FALSE END 
-where o.rank = 1;
+where o.enc_rank = 1;
 
 UPDATE mch_maternity_form SET clinical_note=obs_value_text_from_temp(encounter_id,'PIH','1364');
 UPDATE mch_maternity_form SET counselled_HIV_testing=obs_value_coded_list_from_temp(encounter_id,'PIH','11381','en');
