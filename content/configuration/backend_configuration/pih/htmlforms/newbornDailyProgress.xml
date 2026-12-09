@@ -706,28 +706,6 @@
         </div>
     </section>
 
-    <section id="dx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
-             headerCode="Diagnoses">
-        <div class="section-container">
-
-            <div id="data-collection">
-                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
-            </div>
-
-            <div id="encounter-diagnoses-target">
-            </div>
-
-            <p>
-                <!-- Free-text comment -->
-                <label>
-                    <uimessage code="pih.app.notes.summary"/>
-                </label>
-                <obs conceptId="CIEL:161011" style="textarea"/>
-            </p>
-
-        </div>
-    </section>
-
     <section id="inputs" sectionTag="fieldset" headerTag="legend" headerStyle="title"
              headerCode="Inputs">
         <div class="section-container">
@@ -1011,6 +989,28 @@
                 </div>
 
             </div>
+        </div>
+    </section>
+
+    <section id="dx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerCode="Diagnoses">
+        <div class="section-container">
+
+            <div id="data-collection">
+                <encounterDiagnosesByObs selectedDiagnosesTarget="#encounter-diagnoses-target"/>
+            </div>
+
+            <div id="encounter-diagnoses-target">
+            </div>
+
+            <p>
+                <!-- Free-text comment -->
+                <label>
+                    <uimessage code="pih.app.notes.summary"/>
+                </label>
+                <obs conceptId="CIEL:161011" style="textarea"/>
+            </p>
+
         </div>
     </section>
 
