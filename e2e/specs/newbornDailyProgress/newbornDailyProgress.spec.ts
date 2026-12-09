@@ -57,11 +57,11 @@ import { EntryFormPage, SectionFormPage, ViewFormPage, expectViewShowsSavedObs, 
 //                       inputs used CIEL:168722. The eye comment now saves PIH:21917. TESTED below.
 //   VW2 Medium Fixed (SL-1487) :645, :1054  (V2 in VIEW) a lone Outcome summary was shown in Diagnoses, and with both filled the two
 //                       texts could be swapped. TESTED below.
-//   VW3 Low  :811 (and :927, same structure, not tested)  "Apnea of newborn" is a checkbox in an obsgroup of PIH:Visit Diagnoses that comes
-//                       after the diagnosis picker (:629). In VIEW the picker takes the group ("Secondary Diagnosis (Presumed) Apnea of newborn
-//                       [P28.4]" under Diagnoses) and the checkbox (showIfEmpty="false") is not rendered, so Respiration shows the
-//                       apnea duration without the ticked box. TESTED below for apnea (test.fixme). Fix: put these checkboxes before the picker
-//                       (as the checkboxes of newbornInitial) or render their diagnoses explicitly.
+//   VW3 Low Fixed (SL-1491)  "Apnea of newborn" and "Blood transfusion reaction" are checkboxes in obsgroups of PIH:Visit Diagnoses.
+//                       They came after the diagnosis picker, which took their groups: in VIEW the boxes were not rendered (the diagnoses
+//                       were listed under Diagnoses), and in EDIT they were unticked, so an unchanged re-save voided the apnea duration and
+//                       made the diagnoses Primary. The Diagnoses section now comes after Inputs, so the checkboxes match their groups
+//                       first (as in newbornInitial). TESTED below (VIEW, and EDIT + re-save).
 
 const FORM = 'newbornDailyProgress.xml';
 const NEWBORN_INITIAL_ENCOUNTER_TYPE_UUID = '093b6ffc-e55a-461a-85cc-c6acf7714a23';
@@ -495,13 +495,10 @@ test.describe('newbornDailyProgress', () => {
     await expect(page.locator('#outcome .value')).toHaveText(['Discharged to the ward']);
   });
 
-  // VW3 (Low): "Apnea of newborn" (:811) is a checkbox inside a PIH:Visit Diagnoses obsgroup, like the diagnosis picker's own rows
-  // (:629). The picker comes first in the form, so in VIEW it takes the group as an encounter diagnosis ("Secondary Diagnosis (Presumed)
-  // Apnea of newborn [P28.4]" under Diagnoses) and the checkbox, hidden by showIfEmpty="false", is not rendered: only the apnea duration
-  // is left in Respiration. The same holds for the blood-reaction checkbox (:927, not tested). In newbornInitial the checkboxes
-  // come before the picker and are shown. Intended: the ticked box is shown where it was ticked. Remove test.fixme() when it is.
+  // VW3 (fixed, SL-1491): "Apnea of newborn" is a checkbox inside a PIH:Visit Diagnoses obsgroup, like the diagnosis picker's own rows.
+  // When the picker came first in the form, it took the group in VIEW and the checkbox (showIfEmpty="false") was not rendered.
+  // The Diagnoses section now comes after Inputs, so the ticked box is shown where it was ticked.
   test('VW3: a ticked apnea checkbox is shown in Respiration', async ({ page, api }) => {
-    test.fixme();
     await open(page);
     await selectDefaultProvider(page);
     await page.locator('#encounterLocation select').selectOption({ index: 1 });
@@ -513,5 +510,36 @@ test.describe('newbornDailyProgress', () => {
 
     const view = await ViewFormPage.open(page, FORM, encounter.uuid);
     expect(await view.valueTexts()).toContain('[X] Apnea of newborn');
+  });
+
+  // VW3 in EDIT (SL-1491): with the picker first, EDIT showed both checkboxes unticked and hid the apnea duration, so an unchanged
+  // re-save voided the duration. Now both boxes are ticked and a re-save keeps the duration and both diagnoses.
+  test('VW3: EDIT shows the apnea and blood-reaction checkboxes ticked, and a re-save keeps the apnea duration', async ({ page, api }) => {
+    await open(page);
+    await selectDefaultProvider(page);
+    await page.locator('#encounterLocation select').selectOption({ index: 1 });
+    await page.locator('#apnea-q').getByLabel('Apnea of newborn', { exact: true }).check();
+    await page.locator('#apnea-duration input').fill('20');
+    await page.locator('#transfusion-q').getByLabel('yes', { exact: true }).check();
+    await page.locator('#blood-reaction').getByLabel('Blood transfusion reaction', { exact: true }).check();
+    await saveButton(page).click();
+    await new EntryFormPage(page, FORM).expectSaved();
+    const [encounter] = (await getPatientEncounters(api, context.patient.uuid)).filter((e) => e.encounterType.uuid !== NEWBORN_INITIAL_ENCOUNTER_TYPE_UUID);
+
+    const editUrl = EntryFormPage.enterUrl(FORM, context).replace('enterHtmlFormWithStandardUi', 'editHtmlFormWithStandardUi');
+    await page.goto(`${editUrl}&encounterId=${encounter.uuid}`);
+    await expect(page.locator('#apnea-q').getByLabel('Apnea of newborn', { exact: true })).toBeChecked();
+    await expect(page.locator('#apnea-duration input')).toHaveValue('20');
+    await expect(page.locator('#blood-reaction').getByLabel('Blood transfusion reaction', { exact: true })).toBeChecked();
+    await saveButton(page).click();
+    await new EntryFormPage(page, FORM).expectSaved();
+
+    const obs = await getEncounterObs(api, encounter.uuid);
+    const ofConcept = (name: string) => obs.filter((o) => o.concept.display === name);
+    expect(ofConcept('Apnea duration').map((o) => o.value)).toEqual([20]);
+    const diagnoses = ofConcept('Diagnosis').map((o) => (o.value as { display: string }).display).sort();
+    expect(diagnoses).toEqual(['Apnea of newborn', 'Blood transfusion reaction']);
+    // Not asserted: when the picker holds no diagnosis of its own, the re-save makes one of these two Primary. newbornInitial does
+    // the same with its checkboxes; it is the diagnosis widget's behaviour, not this form's.
   });
 });
