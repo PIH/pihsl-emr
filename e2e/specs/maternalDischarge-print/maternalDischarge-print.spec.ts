@@ -35,8 +35,14 @@ const DISCHARGE_ENCOUNTER_TYPE = '2110a810-db62-4914-ba95-604b96010164';
 const PRINT_RESOURCE = 'file:configuration/pih/htmlforms/maternalDischarge-print.xml';
 const DATE = /\d{2} [A-Z][a-z]{2} \d{4}/;
 
-// Saves a Home discharge (no appointment) through the entry form and returns the new encounter's uuid.
-const saveDischarge = async (page: Page, context: EntryContext, api: Parameters<typeof getPatientEncounters>[0], form = FORM): Promise<string> => {
+// Saves a Home discharge (no appointment) through the entry form and returns the new encounter's uuid. A summary set to null is left empty.
+const saveDischarge = async (
+  page: Page,
+  context: EntryContext,
+  api: Parameters<typeof getPatientEncounters>[0],
+  form = FORM,
+  summaries: { investigation: string | null; management: string | null } = { investigation: 'Hb 11', management: 'Oxytocin given' },
+): Promise<string> => {
   await EntryFormPage.open(page, form, context);
   await expect(page.locator('#buttons input.submitButton')).toBeVisible();
   await selectDefaultProvider(page);
@@ -47,8 +53,12 @@ const saveDischarge = async (page: Page, context: EntryContext, api: Parameters<
   await page.locator('.ui-autocomplete li').first().click();
   await expect(page.locator('#encounter-diagnoses-target > *')).toHaveCount(1);
   await page.locator('#history textarea').fill('Normal delivery');
-  await page.locator('#test-summary textarea').fill('Hb 11');
-  await page.locator('#hospital-mgmt textarea').fill('Oxytocin given');
+  if (summaries.investigation !== null) {
+    await page.locator('#test-summary textarea').fill(summaries.investigation);
+  }
+  if (summaries.management !== null) {
+    await page.locator('#hospital-mgmt textarea').fill(summaries.management);
+  }
   await page.locator('#disposition-section textarea').first().fill('Review at 6 weeks');
   await page.locator('#buttons input.submitButton').click();
   await expect(page).toHaveURL(VISIT_PAGE_URL);
@@ -110,6 +120,16 @@ test.describe('maternalDischarge-print', () => {
       ...(await block(page, 'Summary of management in the hospital:').locator('.obs-value').allInnerTexts()),
     ].map((t) => t.trim());
     expect(summaries.sort()).toEqual(['Hb 11', 'Oxytocin given']);
+  });
+
+  // SL-1473 (fail-before): a discharge with ONLY a management summary. Before version 2.0 the summary was saved as CIEL:165399, the investigation
+  // summary's concept, so it printed in the investigation block and the management block was empty. Version 2.0 saves it as PIH:21942, so it prints
+  // in the management block and the investigation block is blank.
+  test('SL-1473: a lone management summary prints in the management block, not the investigation block', async ({ page, api }) => {
+    await renderPrint(page, await saveDischarge(page, ctx, api, FORM, { investigation: null, management: 'Management only: IV fluids' }));
+    await expect(block(page, 'Summary of management in the hospital:').locator('.obs-value')).toHaveText('Management only: IV fluids');
+    // an empty block still prints one blank "____________" placeholder
+    await expect(block(page, 'Summary of investigation:').locator('.obs-value')).toHaveText(/^[_\s]*$/);
   });
 
   test('"Date of Admission" shows the latest earlier CIEL:1640 obs', async ({ page, api }) => {
