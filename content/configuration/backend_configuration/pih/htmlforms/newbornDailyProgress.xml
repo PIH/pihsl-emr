@@ -992,6 +992,11 @@
         </div>
     </section>
 
+    <!-- WARNING: ORDER MATTERS (SL-1491): keep this Diagnoses section AFTER every section that has a PIH:Visit Diagnoses obsgroup
+         (the "Apnea of newborn" and "Blood transfusion reaction" checkboxes in Inputs). Obs groups are matched to widgets in
+         form order, and encounterDiagnosesByObs also takes Visit Diagnoses groups. If it comes first, it takes the checkboxes'
+         groups: VIEW does not show the ticked boxes, EDIT shows them unticked, and an unchanged re-save voids the apnea
+         duration. The "VW3" tests in newbornDailyProgress.spec.ts guard this. -->
     <section id="dx" sectionTag="fieldset" headerTag="legend" headerStyle="title"
              headerCode="Diagnoses">
         <div class="section-container">
