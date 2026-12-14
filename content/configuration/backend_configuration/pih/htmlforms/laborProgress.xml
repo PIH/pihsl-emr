@@ -269,8 +269,12 @@
 
             jq(function() {
 
+                // SL-1471: a foetus has data when any of its text fields is filled or any of its radios is ticked
                 var hasValue = function(element) {
-                    return jq(element).find('.fetus-name input').val();
+                    var filledText = jq(element).find('input[type=text]').filter(function() {
+                        return jq(this).val();
+                    });
+                    return filledText.length > 0 || jq(element).find('input[type=radio]:checked').length > 0;
                 };
 
                 var hideOtherFetus = function() {
