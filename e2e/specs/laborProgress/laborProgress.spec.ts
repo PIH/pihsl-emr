@@ -33,9 +33,9 @@ import { EntryFormPage, SectionFormPage, expectViewShowsSavedObs, selectDefaultP
 //                    of foetus 2-4 were never hidden and choosing "Other" for foetus 2-4 revealed foetus 1's field. Now
 //                    id="other-presentation-{0}" and thenDisplay="#other-presentation-{0}"; the answers are listed with Other
 //                    last, just above its specify field.   (TESTED below)
-//   V2 Medium :273   hasValue() looks for '.fetus-name input' (copied from section-delivery); no such class exists here, so on
-//                    load foetus 2-4 are always hidden: a reopened (EDIT) encounter with data for foetus 2-4 hides it until
-//                    "Show more" is clicked. Fix: look at the foetus inputs, e.g. '#fetus-hr-N input'.   (TESTED below with test.fixme)
+//   V2 Medium Fixed (SL-1471) :272-278  hasValue() looked for '.fetus-name input' (copied from section-delivery); no such class
+//                    exists here, so on load foetus 2-4 were always hidden: a reopened (EDIT) encounter with data for foetus 2-4
+//                    hid it until "Show more" was clicked. It now looks for a filled text field or a ticked radio.   (TESTED below)
 //   V3 Low    :37-43 the LMP date is formatted as 'yyyy-MM-dd' and parsed with new Date(), i.e. as UTC midnight, then shown
 //                    in the browser's time zone: EDD is one day early in time zones west of UTC (not Sierra Leone).
 //   VW1 Medium Fixed (SL-1489) :343-349  the foetus obsgroups (CIEL:165381) carried no foetus number, so their four slots were identical
@@ -321,10 +321,9 @@ test.describe('laborProgress', () => {
     await expect(view.page.locator('#buttons')).toHaveCount(0); // ifMode VIEW include=false :511
   });
 
-  // V2 (Medium): hasValue() checks a class that does not exist, so saved foetus 2 data is hidden when the form is reopened.
-  // Intended: foetus 2 is visible (with its saved value) in EDIT. Remove test.fixme() when :273 is fixed.
+  // V2 (Medium, fixed in SL-1471): hasValue() checked a class that does not exist, so saved foetus 2 data was hidden when the
+  // form was reopened. Foetus 2 must be visible (with its saved value) in EDIT.
   test('a saved foetus 2 is shown when the encounter is reopened (V2)', async ({ page, api }) => {
-    test.fixme();
     await pickProviderAndLocation(page);
     await page.locator('#fetus-hr-1 input').fill('140');
     await page.locator('#show-more-fetus-button').click();
