@@ -1,0 +1,129 @@
+<!--
+  SL-1498 Surgical Safety Checklist, section 3: Before Patient Leaves (Sign out).
+  Part of surgicalSafetyChecklist.xml (multi-section). Items follow the paper form.
+
+  STUB: obs whose concept does not exist yet are commented out, tagged "SL-1498 #<row>"
+  (row numbers from the concept mapping table on the ticket). Do not invent concepts:
+  new PIH concepts need approval first.
+-->
+<htmlform id="section-before-patient-leaves"
+          formUuid="80f05376-800a-479e-bf14-624d69e6ba93"
+          formName="Surgical Safety Checklist: Before Patient Leaves section"
+          formVersion="1.0">
+
+    <style type="text/css">
+        form fieldset {
+            min-width: 90%
+        }
+        #section-before-patient-leaves .list-inline label {
+            display: inline-block;
+            width: 60%;
+            vertical-align: top;
+        }
+    </style>
+
+    <style type="text/css">
+        <ifMode mode="VIEW" include="true">
+            #section-before-patient-leaves legend {
+                display: none;
+            }
+            #section-before-patient-leaves fieldset {
+                margin: 0px;
+                border: 0px;
+                padding: 0px;
+            }
+            #section-before-patient-leaves .title,
+            #section-before-patient-leaves .encounter-date,
+            #section-before-patient-leaves .encounter-provider,
+            #section-before-patient-leaves .encounter-location {
+                display: none;
+            }
+        </ifMode>
+    </style>
+
+    <ifMode mode="VIEW" include="false">
+        <script type="text/javascript">
+            jq(document).ready(function() {
+                // handlers for next and submit buttons, see nextAndSubmitButtons.js
+                setUpNextAndSubmitButtons();
+            });
+        </script>
+    </ifMode>
+
+    <section id="ssc-sign-out-surgeon" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="Before Patient Leaves (Sign out): Surgeon Verbally Confirms">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="The name of the procedure"/></label>
+                <!-- SL-1498 #26: on server (CIEL:165264 / PIH:12923, Procedure name not coded (text)) -->
+                <obs conceptId="CIEL:165264" style="text" size="60"/>
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Was sterility maintained in the surgical field throughout the procedure?"/></label>
+                <!-- SL-1498 #27: new PIH concept pending approval (Yes / No)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+        </div>
+    </section>
+
+    <section id="ssc-sign-out-counts" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="Completion of Instrument, Sponge and Needle Counts">
+        <div class="section-container">
+            <!-- SL-1498 #28-29 (note A): decided. Same ConvSet as the Time out section, marked post-op here
+                 with PIH:21730 "Inpatient post-operative" (proposed). ConvSet and timing question not created yet.
+            <obsgroup groupingConceptId="PIH:TBD-surgical-count-set"
+                      hiddenConceptId="PIH:TBD-pre-or-post-op" hiddenAnswerConceptId="PIH:21730">
+            -->
+                <p class="list-inline">
+                    <label><uimessage code="Count number of instruments"/></label>
+                    <!-- SL-1498 #28 <obs conceptId="PIH:TBD"/> -->
+                </p>
+                <p class="list-inline">
+                    <label><uimessage code="Number of sharps (blade &amp; sutures)"/></label>
+                    <!-- SL-1498 #28 <obs conceptId="PIH:TBD"/> -->
+                </p>
+                <p class="list-inline">
+                    <label><uimessage code="Count number of abdominal packs"/></label>
+                    <!-- SL-1498 #28 <obs conceptId="PIH:TBD"/> -->
+                </p>
+                <p class="list-inline">
+                    <label><uimessage code="Count number of small gauzes"/></label>
+                    <!-- SL-1498 #28 <obs conceptId="PIH:TBD"/> -->
+                </p>
+                <p class="list-inline">
+                    <label><uimessage code="Are there equipment issues or any concerns?"/></label>
+                    <!-- SL-1498 #29 (Yes / No)
+                    <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                    -->
+                </p>
+            <!-- </obsgroup> -->
+        </div>
+    </section>
+
+    <section id="ssc-sign-out-team" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="To Surgeon, Anaesthetist and Nurse">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="Specimen labelling (read specimen labels aloud, including patient name)"/></label>
+                <!-- SL-1498 #30: new PIH concept pending approval (Yes / Not applicable)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1175" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="What are the key concerns for recovery and management of this patient?"/></label>
+                <!-- SL-1498 #31: new PIH concept pending approval (text)
+                <obs conceptId="PIH:TBD" style="textarea" rows="3"/>
+                -->
+            </p>
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <button id="submit" class="submitButton confirm right"><uimessage code="mirebalais.save"/><i class="icon-spinner icon-spin icon-2x" style="display: none; margin-left: 10px;"></i></button>
+            <button id="cancel" type="button" class="cancel"><uimessage code="emr.cancel"/></button>
+        </div>
+    </ifMode>
+
+</htmlform>

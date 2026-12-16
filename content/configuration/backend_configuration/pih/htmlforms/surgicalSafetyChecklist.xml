@@ -1,0 +1,34 @@
+<!--
+  SL-1498 Surgical Safety Checklist: parent form (multi-section).
+  Records only provider / location / date. The three sections are separate forms:
+    section-before-induction.xml       (Sign in)
+    section-before-skin-incision.xml   (Time out)
+    section-before-patient-leaves.xml  (Sign out)
+  They are attached to this encounter type in pihemr scripts/visit/encounterTypeConfig.js.
+
+  Encounter type: var.encounterType.sierraLeoneSurgicalSafetyChecklist (content.properties).
+  Providers: var.providerGroup.surgicalSafetyChecklist (provider group 1 + Anaesthetist + Surgeon).
+-->
+<htmlform formUuid="1fcae885-9e48-4040-a1e6-1105cdaae223"
+          formName="Surgical Safety Checklist"
+          formEncounterType="f97d386f-ef9d-469f-a451-c8a7604c7bd9"
+          formVersion="1.0">
+
+    <subform path="configuration/pih/subforms/encounter-with-sections.xml">
+        <h2 subform-parameter="encounter-type-name"><uimessage code="ui.i18n.EncounterType.name.f97d386f-ef9d-469f-a451-c8a7604c7bd9"/></h2>
+        <div subform-parameter="encounter-provider-location-date-section">
+            <subform path="configuration/pih/subforms/encounter-provider-location-date.xml">
+                <span subform-parameter="encounter-provider-widget">
+                    <encounterProviderAndRole default="currentUser"
+                                              encounterRole="4f10ad1a-ec49-48df-98c7-1391c6ac7f05"
+                                              providerRoles="${providerGroup.surgicalSafetyChecklist}"
+                                              required="true"/>
+                </span>
+                <span subform-parameter="encounter-location-widget">
+                    <encounterLocation default="SessionAttribute:emrContext.sessionLocationId" tags="Surgery Note Location"/>
+                </span>
+            </subform>
+        </div>
+    </subform>
+
+</htmlform>

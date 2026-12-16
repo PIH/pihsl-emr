@@ -1,0 +1,155 @@
+<!--
+  SL-1498 Surgical Safety Checklist, section 1: Before Induction (Sign in).
+  Part of surgicalSafetyChecklist.xml (multi-section). Items follow the paper form.
+
+  STUB: obs whose concept does not exist yet are commented out, tagged "SL-1498 #<row>"
+  (row numbers from the concept mapping table on the ticket). Do not invent concepts:
+  new PIH concepts need approval first.
+-->
+<htmlform id="section-before-induction"
+          formUuid="3970a582-116f-4acd-bded-89a92ed38f6f"
+          formName="Surgical Safety Checklist: Before Induction section"
+          formVersion="1.0">
+
+    <style type="text/css">
+        form fieldset {
+            min-width: 90%
+        }
+        #section-before-induction .list-inline label {
+            display: inline-block;
+            width: 60%;
+            vertical-align: top;
+        }
+    </style>
+
+    <style type="text/css">
+        <ifMode mode="VIEW" include="true">
+            #section-before-induction legend {
+                display: none;
+            }
+            #section-before-induction fieldset {
+                margin: 0px;
+                border: 0px;
+                padding: 0px;
+            }
+            #section-before-induction .title,
+            #section-before-induction .encounter-date,
+            #section-before-induction .encounter-provider,
+            #section-before-induction .encounter-location {
+                display: none;
+            }
+        </ifMode>
+    </style>
+
+    <ifMode mode="VIEW" include="false">
+        <script type="text/javascript">
+            jq(document).ready(function() {
+                // handlers for next and submit buttons, see nextAndSubmitButtons.js
+                setUpNextAndSubmitButtons();
+            });
+        </script>
+    </ifMode>
+
+    <section id="ssc-sign-in" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="Before Induction (Sign in)">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="Has the patient confirmed his/her identity, site, procedure, and consent?"/></label>
+                <!-- SL-1498 #1: new PIH concept pending approval (Yes / Not applicable)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1175" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Is the site marked?"/></label>
+                <!-- SL-1498 #2: new PIH concept pending approval (Yes / Not applicable)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1175" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Is the anaesthesia machine and medication check complete?"/></label>
+                <!-- SL-1498 #3: new PIH concept pending approval (Yes / No)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+        </div>
+    </section>
+
+    <section id="ssc-sign-in-midwife" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="To the Midwife">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="Can we please confirm the fetal heart rate? (bpm)"/></label>
+                <!-- SL-1498 #4: on server (CIEL:1440 / PIH:13199) -->
+                <obs conceptId="CIEL:1440"/>
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Is the radiant warmer and baby scale disinfected, functional and ready for use?"/></label>
+                <!-- SL-1498 #5: new PIH concept pending approval (Yes / No)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Is the suction machine and oxygen concentrator/source functional and ready to use?"/></label>
+                <!-- SL-1498 #6: new PIH concept pending approval (Yes / No). Under "To the Midwife" per paper form
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+        </div>
+    </section>
+
+    <section id="ssc-sign-in-anaesthetist" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="To the Anaesthetist">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="Is the pulse oximeter on the patient and functioning?"/></label>
+                <!-- SL-1498 #7: new PIH concept pending approval (Yes / No)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Does the patient have a known allergy?"/></label>
+                <!-- SL-1498 #8: new PIH concept pending approval (Yes / No)
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+            <p class="list-inline">
+                <label><uimessage code="Difficult airway or aspiration risk?"/></label>
+                <!-- SL-1498 #9: decided new PIH Yes/No question (option B), not created yet
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1065,CIEL:1066" answerSeparator=""/>
+                -->
+            </p>
+        </div>
+    </section>
+
+    <section id="ssc-sign-in-surgeon" sectionTag="fieldset" headerTag="legend" headerStyle="title"
+             headerLabel="To the Surgeon">
+        <div class="section-container">
+            <p class="list-inline">
+                <label><uimessage code="Risk of &gt;500 mL blood loss (7 mL/kg in children)?"/></label>
+                <!-- SL-1498 #10: decided new PIH Yes/No question (option B), not created yet.
+                     Toggles #11 when Yes.
+                <obs conceptId="PIH:TBD" style="radio" answerConceptIds="CIEL:1066,CIEL:1065" answerSeparator=""
+                     toggle="{id: 'ssc-iv-access', value: 'CIEL:1065'}"/>
+                -->
+            </p>
+            <div id="ssc-iv-access">
+                <p class="list-inline">
+                    <label><uimessage code="If yes, two IVs / central access and fluids planned"/></label>
+                    <!-- SL-1498 #11: new PIH concept pending approval (checkbox; stores Yes, "Yes" not shown)
+                    <obs conceptId="PIH:TBD" answerConceptId="CIEL:1065"
+                         answerCode="If yes, two IVs / central access and fluids planned"/>
+                    -->
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <ifMode mode="VIEW" include="false">
+        <div id="buttons">
+            <button id="next" type="button" class="submitButton confirm right"><uimessage code="emr.next"/><i class="icon-spinner icon-spin icon-2x" style="display: none; margin-left: 10px;"></i></button>
+            <button id="submit" class="submitButton confirm right"><uimessage code="mirebalais.save"/><i class="icon-spinner icon-spin icon-2x" style="display: none; margin-left: 10px;"></i></button>
+            <button id="cancel" type="button" class="cancel"><uimessage code="emr.cancel"/></button>
+        </div>
+    </ifMode>
+
+</htmlform>

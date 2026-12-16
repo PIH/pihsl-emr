@@ -22,3 +22,4 @@ ${encounterType.postNatalFollowup.uuid},,Postnatal Followup,Postnatal followup e
 ${encounterType.ballardScore.uuid},,Ballard Score,Ballard assessment for physical maturity for newborn
 ${encounterType.ancProgress.uuid},,ANC Progress,Inpatient Antenatal (ANC) progress for mother
 ${encounterType.preOpAssess.uuid},,Pre-op Assessment,Pre-operative and intra-operative assessment for surgery
+${encounterType.sierraLeoneSurgicalSafetyChecklist.uuid},,Surgical Safety Checklist,WHO surgical safety checklist (sign in / time out / sign out) for MCOE surgery
